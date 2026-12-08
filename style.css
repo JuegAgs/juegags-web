@@ -598,52 +598,62 @@ footer {
 
     /* AVISO DE PRIVACIDAD */
 
-    .footer-legal {
+.footer-legal {
 
-        display: flex;
+    display: flex;
 
-        justify-content: center;
+    justify-content: center;
 
-        flex-wrap: wrap;
+    flex-wrap: wrap;
 
-        gap: 10px;
+    gap: 10px;
 
-        margin: 15px 0;
+    margin: 15px 0;
 
-    }
+}
 
-    .footer-legal a {
+.footer-legal a,
+.footer-legal a:link,
+.footer-legal a:visited {
 
-        display: inline-block;
+    display: inline-block;
 
-        padding: 8px 14px;
+    padding: 8px 14px;
 
-        border: 1px solid rgba(255,255,255,.5);
+    border: 1px solid rgba(255,255,255,.5);
 
-        border-radius: 6px;
+    border-radius: 6px;
 
-        background: rgba(255,255,255,.10);
+    background: rgba(255,255,255,.10);
 
-        color: white;
+    color: #ffffff !important;
 
-        text-decoration: none;
+    text-decoration: none;
 
-        font-size: 0.85rem;
+    font-size: 0.85rem;
 
-        font-weight: 500;
+    font-weight: 600;
 
-        transition: all .2s ease;
+    transition: all .2s ease;
 
-    }
+}
 
-    .footer-legal a:hover {
+.footer-legal a:hover {
 
-        background: rgba(255,255,255,.20);
+    background: rgba(255,255,255,.20);
 
-        border-color: rgba(255,255,255,.8);
+    border-color: rgba(255,255,255,.8);
 
-        transform: translateY(-1px);
+    color: #ffffff !important;
 
-    }
+    transform: translateY(-1px);
+
+}
+
+.footer-legal a:active {
+
+    color: #ffffff !important;
+
+}
 
 }
