@@ -596,8 +596,44 @@ footer {
         padding: 12px;
     }
 
-    /* AVISO DE PRIVACIDAD */
+    .footer-legal {
 
+    display: flex;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin: 15px 0;
+
+}
+
+.footer-legal a,
+.footer-legal a:link,
+.footer-legal a:visited {
+
+    display: inline-block !important;
+
+    padding: 10px 16px !important;
+
+    background: red !important;
+
+    border: 3px solid yellow !important;
+
+    border-radius: 8px !important;
+
+    color: white !important;
+
+    text-decoration: none !important;
+
+    font-weight: bold !important;
+
+}
+
+    /* AVISO DE PRIVACIDAD */
+/*
 .footer-legal {
 
     display: flex;
@@ -654,6 +690,6 @@ footer {
 
     color: #ffffff !important;
 
-}
+}*/
 
 }
