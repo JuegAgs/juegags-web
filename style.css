@@ -596,32 +596,32 @@ footer {
         padding: 12px;
     }
 
-    /* AVISO DE PRIVVACIDAD */
+    /* AVISO DE PRIVACIDAD */
 
-    .legal-footer{
+    .footer-legal {
 
-    text-align:center;
+        margin: 8px 0;
 
-    margin-top:40px;
+        font-size: 0.85rem;
 
-    padding:20px;
+    }
 
-    font-size:.9rem;
+    .footer-legal a {
 
-}
+        color: white;
 
-.legal-footer a{
+        text-decoration: none;
 
-    color:#666;
+        opacity: .85;
 
-    text-decoration:none;
+    }
 
-}
+    .footer-legal a:hover {
 
-.legal-footer a:hover{
+        text-decoration: underline;
 
-    text-decoration:underline;
+        opacity: 1;
 
-}
+    }
 
 }
