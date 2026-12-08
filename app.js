@@ -1,4 +1,17 @@
 $(document).ready(function () {
+
+    const supabaseUrl =
+    'https://jodnxiieuhtonqarphmp.supabase.co/';
+
+    const supabaseKey =
+    'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+
+    const supabaseClient =
+    window.supabase.createClient(
+        supabaseUrl,
+        supabaseKey
+    );
+
     // 1. Navegación interactiva entre Pestañas
     $('.nav-link').click(function () {
         var target = $(this).data('target');
@@ -46,7 +59,7 @@ $(document).ready(function () {
                     cumpleanosComunidad[fechaActual]
                 );
                 bannerCumple.html(
-                    `🎉🎉🎉 ¡Muchas felicidades a ${festejados} de la comunidad por su cumpleaños! 🎂🎂🎂`
+                    `🎉 ¡Muchas felicidades a ${festejados} de la comunidad por su cumpleaños! 🎂`
                 );
                 bannerCumple.show();
 
@@ -121,7 +134,7 @@ $(document).ready(function () {
         );
 
     });
-
+/*  //RESPALDO EVENTOS JSON
     // Cargar eventos desde eventos.json
 
     $.getJSON('./data/eventos.json')
@@ -187,5 +200,99 @@ $(document).ready(function () {
                 'No se pudo cargar eventos.json'
             );
 
+        });*/
+
+        async function cargarEventos() {
+
+    const {
+        data: eventos,
+        error
+    } = await supabaseClient
+
+        .from('eventos')
+
+        .select('*');
+
+    if (error) {
+
+        console.error(error);
+
+        return;
+
+    }
+
+    const containerEventos =
+        $('#eventosContainer');
+
+    containerEventos.empty();
+
+    eventos
+
+        .filter(evento => evento.activo)
+
+        .forEach(function (evento) {
+
+            const tarjetaEvento = `
+
+                <div class="event-item">
+
+                    <h3>
+
+                        ${evento.titulo}
+                        -
+                        ${evento.tematica}
+
+                    </h3>
+
+                    <p class="event-date">
+
+                        Fecha:
+                        ${evento.fecha}
+
+                    </p>
+
+                    <p class="event-time">
+
+                        Horario:
+                        ${evento.horario}
+
+                    </p>
+
+                    <p>
+
+                        <strong>
+                            Aportación:
+                        </strong>
+
+                        ${evento.aportacion}
+
+                        (${evento.descripcion})
+
+                    </p>
+
+                    <a
+
+                        href="${evento.registro}"
+
+                        target="_blank"
+
+                        class="btn btn-register">
+
+                        Registrarme al Evento
+
+                    </a>
+
+                </div>
+
+            `;
+
+            containerEventos.append(
+                tarjetaEvento
+            );
+
         });
+
+}
+
+cargarEventos();
 });

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+
+<title>Administración JuegAGS</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+    box-sizing:border-box;
+}
+
+button{
+    padding:10px 20px;
+    margin-right:10px;
+    cursor:pointer;
+}
+
+#mensaje{
+    margin-top:15px;
+    font-weight:bold;
+}
+
+.campo{
+    margin-top:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Administración de Personas</h1>
+
+<div class="campo">
+
+    <label>Teléfono</label>
+
+    <input
+        type="text"
+        id="telefono">
+
+    <button id="buscarBtn">
+
+        Buscar
+
+    </button>
+
+</div>
+
+<hr>
+
+<div class="campo">
+
+    <label>Nombre</label>
+
+    <input
+        type="text"
+        id="nombre">
+
+</div>
+
+<div class="campo">
+
+    <label>Correo</label>
+
+    <input
+        type="email"
+        id="correo">
+
+</div>
+
+<div class="campo">
+
+    <label>Día cumpleaños</label>
+
+    <input
+        type="number"
+        id="dia">
+
+</div>
+
+<div class="campo">
+
+    <label>Mes cumpleaños</label>
+
+    <input
+        type="number"
+        id="mes">
+
+</div>
+
+<button id="guardarBtn">
+
+    Guardar
+
+</button>
+
+<div id="mensaje"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabaseUrl =
+    'TU_URL_SUPABASE';
+
+const supabaseKey =
+    'TU_PUBLISHABLE_KEY';
+
+const supabaseClient =
+    window.supabase.createClient(
+        supabaseUrl,
+        supabaseKey
+    );
+
+let personaActualId = null;
+
+async function buscarPersona() {
+
+    const telefono =
+        document
+            .getElementById('telefono')
+            .value;
+
+    const {
+        data,
+        error
+    } = await supabaseClient
+
+        .from('personas')
+
+        .select('*')
+
+        .eq(
+            'telefono',
+            telefono
+        )
+
+        .maybeSingle();
+
+    if(error){
+
+        console.error(error);
+
+        return;
+
+    }
+
+    if(data){
+
+        personaActualId =
+            data.id;
+
+        document
+            .getElementById('nombre')
+            .value =
+            data.nombre || '';
+
+        document
+            .getElementById('correo')
+            .value =
+            data.correo || '';
+
+        document
+            .getElementById('dia')
+            .value =
+            data.dia_cumple || '';
+
+        document
+            .getElementById('mes')
+            .value =
+            data.mes_cumple || '';
+
+        document
+            .getElementById('mensaje')
+            .textContent =
+            'Persona encontrada';
+
+    }
+    else{
+
+        personaActualId = null;
+
+        document
+            .getElementById('nombre')
+            .value = '';
+
+        document
+            .getElementById('correo')
+            .value = '';
+
+        document
+            .getElementById('dia')
+            .value = '';
+
+        document
+            .getElementById('mes')
+            .value = '';
+
+        document
+            .getElementById('mensaje')
+            .textContent =
+            'Persona nueva';
+
+    }
+
+}
+
+async function guardarPersona() {
+
+    const telefono =
+        document
+            .getElementById('telefono')
+            .value;
+
+    const nombre =
+        document
+            .getElementById('nombre')
+            .value;
+
+    const correo =
+        document
+            .getElementById('correo')
+            .value;
+
+    const dia =
+        Number(
+            document
+                .getElementById('dia')
+                .value
+        );
+
+    const mes =
+        Number(
+            document
+                .getElementById('mes')
+                .value
+        );
+
+    if(personaActualId){
+
+        const {
+            error
+        } = await supabaseClient
+
+            .from('personas')
+
+            .update({
+
+                nombre,
+
+                correo,
+
+                dia_cumple: dia,
+
+                mes_cumple: mes
+
+            })
+
+            .eq(
+                'id',
+                personaActualId
+            );
+
+        if(error){
+
+            console.error(error);
+
+            return;
+
+        }
+
+        document
+            .getElementById('mensaje')
+            .textContent =
+            'Persona actualizada';
+
+    }
+    else{
+
+        const {
+            error
+        } = await supabaseClient
+
+            .from('personas')
+
+            .insert({
+
+                telefono,
+
+                nombre,
+
+                correo,
+
+                dia_cumple: dia,
+
+                mes_cumple: mes
+
+            });
+
+        if(error){
+
+            console.error(error);
+
+            return;
+
+        }
+
+        document
+            .getElementById('mensaje')
+            .textContent =
+            'Persona creada';
+
+    }
+
+}
+
+document
+    .getElementById('buscarBtn')
+    .addEventListener(
+        'click',
+        buscarPersona
+    );
+
+document
+    .getElementById('guardarBtn')
+    .addEventListener(
+        'click',
+        guardarPersona
+    );
+
+</script>
+
+</body>
+</html>
