@@ -600,27 +600,49 @@ footer {
 
     .footer-legal {
 
-        margin: 8px 0;
+        display: flex;
 
-        font-size: 0.85rem;
+        justify-content: center;
+
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+        margin: 15px 0;
 
     }
 
     .footer-legal a {
 
+        display: inline-block;
+
+        padding: 8px 14px;
+
+        border: 1px solid rgba(255,255,255,.5);
+
+        border-radius: 6px;
+
+        background: rgba(255,255,255,.10);
+
         color: white;
 
         text-decoration: none;
 
-        opacity: .85;
+        font-size: 0.85rem;
+
+        font-weight: 500;
+
+        transition: all .2s ease;
 
     }
 
     .footer-legal a:hover {
 
-        text-decoration: underline;
+        background: rgba(255,255,255,.20);
 
-        opacity: 1;
+        border-color: rgba(255,255,255,.8);
+
+        transform: translateY(-1px);
 
     }
 
