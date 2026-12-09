@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Registro JuegAgs</title>
+
+<style>
+
+body{
+
+    max-width: 800px;
+
+    margin: 30px auto;
+
+    padding: 20px;
+
+    font-family: Arial, sans-serif;
+
+}
+
+input{
+
+    width:100%;
+
+    padding:10px;
+
+    margin-bottom:10px;
+
+    box-sizing:border-box;
+
+}
+
+button{
+
+    padding:10px 20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Registro JuegAgs</h1>
+
+<label>
+
+Teléfono
+
+</label>
+
+<input
+    id="telefono">
+
+<button id="buscarBtn">
+
+Buscar
+
+</button>
+
+<hr>
+
+<label>
+
+Nombre
+
+</label>
+
+<input id="nombre">
+
+<label>
+
+Correo
+
+</label>
+
+<input id="correo">
+
+<label>
+
+Día cumpleaños
+
+</label>
+
+<input
+    id="dia"
+    type="number">
+
+<label>
+
+Mes cumpleaños
+
+</label>
+
+<input
+    id="mes"
+    type="number">
+
+<div id="resultado"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabaseUrl =
+    'https://jodnxiieuhtonqarphmp.supabase.co/';
+
+const supabaseKey =
+    'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+
+const supabaseClient =
+    window.supabase.createClient(
+        supabaseUrl,
+        supabaseKey
+    );
+
+async function buscarPersona(){
+
+    const telefono =
+
+        document
+            .getElementById('telefono')
+            .value;
+
+    const {
+
+        data,
+
+        error
+
+    } = await supabaseClient
+
+        .from('personas')
+
+        .select('*')
+
+        .eq(
+            'telefono',
+            telefono
+        )
+
+        .maybeSingle();
+
+    if(error){
+
+        console.error(error);
+
+        return;
+
+    }
+
+    if(data){
+
+        document
+            .getElementById('nombre')
+            .value =
+            data.nombre || '';
+
+        document
+            .getElementById('correo')
+            .value =
+            data.correo || '';
+
+        document
+            .getElementById('dia')
+            .value =
+            data.dia_cumple || '';
+
+        document
+            .getElementById('mes')
+            .value =
+            data.mes_cumple || '';
+
+        document
+            .getElementById('resultado')
+            .textContent =
+            'Persona encontrada';
+
+    }
+    else{
+
+        document
+            .getElementById('resultado')
+            .textContent =
+            'Persona nueva';
+
+    }
+
+}
+
+document
+    .getElementById('buscarBtn')
+    .addEventListener(
+        'click',
+        buscarPersona
+    );
+
+</script>
+
+</body>
+
+</html>

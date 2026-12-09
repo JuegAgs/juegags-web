@@ -664,4 +664,34 @@ footer {
     .card {
         padding: 12px;
     }
+
+        /* ===================================================== */
+        /* TABS ADMIN */
+        /* ===================================================== */
+
+    .admin-tabs {
+
+    display: flex;
+
+    gap: 10px;
+
+    margin-bottom: 20px;
+
+}
+
+.admin-tabs button {
+
+    background: var(--primary-color);
+
+    color: white;
+
+    border: none;
+
+    padding: 10px 16px;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+}
 }

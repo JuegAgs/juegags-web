@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Login Comité JuegAgs</title>
+
+<style>
+
+body{
+
+    font-family: Arial, sans-serif;
+
+    max-width: 500px;
+
+    margin: 50px auto;
+
+    padding: 20px;
+
+}
+
+input{
+
+    width:100%;
+
+    padding:12px;
+
+    box-sizing:border-box;
+
+}
+
+button{
+
+    margin-top:15px;
+
+    padding:12px 20px;
+
+    cursor:pointer;
+
+}
+
+#mensaje{
+
+    margin-top:20px;
+
+    font-weight:bold;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Acceso Comité JuegAgs</h1>
+
+<input
+    type="email"
+    id="correo"
+    placeholder="correo@ejemplo.com">
+
+<button id="loginBtn">
+
+    Enviar enlace
+
+</button>
+
+<p id="mensaje"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabaseUrl =
+    'https://jodnxiieuhtonqarphmp.supabase.co/';
+
+const supabaseKey =
+    'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+
+const supabaseClient =
+    window.supabase.createClient(
+        supabaseUrl,
+        supabaseKey
+    );
+
+async function login() {
+
+    const correo =
+
+        document
+            .getElementById(
+                'correo'
+            )
+            .value;
+
+    const { error } =
+
+        await supabaseClient
+            .auth
+            .signInWithOtp({
+
+                email: correo,
+
+                options: {
+
+                    emailRedirectTo:
+                        window.location.origin
+                        + '/admin.html'
+
+                }
+
+            });
+
+    const mensaje =
+
+        document
+            .getElementById(
+                'mensaje'
+            );
+
+    if(error){
+
+        mensaje.textContent =
+            error.message;
+
+        return;
+
+    }
+
+    mensaje.textContent =
+        'Correo enviado correctamente';
+
+}
+
+document
+    .getElementById(
+        'loginBtn'
+    )
+    .addEventListener(
+        'click',
+        login
+    );
+
+</script>
+
+</body>
+
+</html>

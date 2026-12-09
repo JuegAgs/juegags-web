@@ -1,154 +1,177 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
 
 <meta charset="UTF-8">
 
-<title>Administración JuegAGS</title>
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
 
-<style>
+<title>
+JuegAgs® - Administración
+</title>
 
-body{
-    font-family: Arial, sans-serif;
-    max-width: 800px;
-    margin: 30px auto;
-    padding: 20px;
-}
+<link
+rel="stylesheet"
+href="./style.css">
 
-input{
-    width:100%;
-    padding:10px;
-    margin-bottom:10px;
-    box-sizing:border-box;
-}
-
-button{
-    padding:10px 20px;
-    margin-right:10px;
-    cursor:pointer;
-}
-
-#mensaje{
-    margin-top:15px;
-    font-weight:bold;
-}
-
-.campo{
-    margin-top:15px;
-}
-
-</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 </head>
 
 <body>
 
-<h1>Administración de Personas</h1>
+<header>
 
-<div class="campo">
+    <div class="header-content">
 
-    <label>Teléfono</label>
+        <img
+            src="./assets/images/Juegags_color.png"
+            alt="JuegAgs"
+            class="site-logo">
 
-    <input
-        type="text"
-        id="telefono">
+    </div>
 
-    <button id="buscarBtn">
+</header>
 
-        Buscar
+<nav>
 
-    </button>
+    <a class="nav-link active">
+
+        Eventos
+
+    </a>
+
+    <a class="nav-link">
+
+        Personas
+
+    </a>
+
+    <a class="nav-link">
+
+        Registros
+
+    </a>
+
+</nav>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>
+
+            Evento Activo
+
+        </h2>
+
+        <p>
+
+            Modifica los datos
+            del evento activo.
+
+        </p>
+
+        <label>Título</label>
+
+        <input
+            type="text"
+            id="tituloEvento"
+            class="search-box">
+
+        <label>Temática</label>
+
+        <input
+            type="text"
+            id="tematicaEvento"
+            class="search-box">
+
+        <label>Fecha</label>
+
+        <input
+            type="text"
+            id="fechaEvento"
+            class="search-box">
+
+        <label>Horario</label>
+
+        <input
+            type="text"
+            id="horarioEvento"
+            class="search-box">
+
+        <label>Aportación</label>
+
+        <input
+            type="text"
+            id="aportacionEvento"
+            class="search-box">
+
+        <label>Cupo Máximo</label>
+
+        <input
+            type="number"
+            id="cupoEvento"
+            class="search-box">
+
+        <label>URL Registro</label>
+
+        <input
+            type="text"
+            id="urlEvento"
+            class="search-box">
+
+        <label>Descripción</label>
+
+        <textarea
+            id="descripcionEvento"
+            class="search-box"
+            rows="5"></textarea>
+
+        <button
+            class="btn"
+            id="guardarEvento">
+
+            Guardar Evento
+
+        </button>
+
+        <p id="mensaje"></p>
+
+    </div>
 
 </div>
-
-<hr>
-
-<div class="campo">
-
-    <label>Nombre</label>
-
-    <input
-        type="text"
-        id="nombre">
-
-</div>
-
-<div class="campo">
-
-    <label>Correo</label>
-
-    <input
-        type="email"
-        id="correo">
-
-</div>
-
-<div class="campo">
-
-    <label>Día cumpleaños</label>
-
-    <input
-        type="number"
-        id="dia">
-
-</div>
-
-<div class="campo">
-
-    <label>Mes cumpleaños</label>
-
-    <input
-        type="number"
-        id="mes">
-
-</div>
-
-<button id="guardarBtn">
-
-    Guardar
-
-</button>
-
-<div id="mensaje"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
 const supabaseUrl =
-    'TU_URL_SUPABASE';
+'https://jodnxiieuhtonqarphmp.supabase.co';
 
 const supabaseKey =
-    'TU_PUBLISHABLE_KEY';
+'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
 
 const supabaseClient =
-    window.supabase.createClient(
-        supabaseUrl,
-        supabaseKey
-    );
+window.supabase.createClient(
+    supabaseUrl,
+    supabaseKey
+);
 
-let personaActualId = null;
+let eventoActualId = null;
 
-async function buscarPersona() {
-
-    const telefono =
-        document
-            .getElementById('telefono')
-            .value;
+async function cargarEvento() {
 
     const {
         data,
         error
     } = await supabaseClient
 
-        .from('personas')
+        .from('eventos')
 
         .select('*')
 
-        .eq(
-            'telefono',
-            telefono
-        )
+        .eq('activo', true)
 
         .maybeSingle();
 
@@ -160,190 +183,171 @@ async function buscarPersona() {
 
     }
 
-    if(data){
-
-        personaActualId =
-            data.id;
-
-        document
-            .getElementById('nombre')
-            .value =
-            data.nombre || '';
-
-        document
-            .getElementById('correo')
-            .value =
-            data.correo || '';
-
-        document
-            .getElementById('dia')
-            .value =
-            data.dia_cumple || '';
-
-        document
-            .getElementById('mes')
-            .value =
-            data.mes_cumple || '';
+    if(!data){
 
         document
             .getElementById('mensaje')
             .textContent =
-            'Persona encontrada';
+            'No existe evento activo';
+
+        return;
 
     }
-    else{
 
-        personaActualId = null;
+    eventoActualId =
+        data.id;
 
-        document
-            .getElementById('nombre')
-            .value = '';
+    document
+        .getElementById('tituloEvento')
+        .value =
+        data.titulo || '';
 
-        document
-            .getElementById('correo')
-            .value = '';
+    document
+        .getElementById('tematicaEvento')
+        .value =
+        data.tematica || '';
 
-        document
-            .getElementById('dia')
-            .value = '';
+    document
+        .getElementById('fechaEvento')
+        .value =
+        data.fecha || '';
 
-        document
-            .getElementById('mes')
-            .value = '';
+    document
+        .getElementById('horarioEvento')
+        .value =
+        data.horario || '';
 
-        document
-            .getElementById('mensaje')
-            .textContent =
-            'Persona nueva';
+    document
+        .getElementById('aportacionEvento')
+        .value =
+        data.aportacion || '';
 
-    }
+    document
+        .getElementById('descripcionEvento')
+        .value =
+        data.descripcion || '';
+
+    document
+        .getElementById('urlEvento')
+        .value =
+        data.registro || '';
+
+    document
+        .getElementById('cupoEvento')
+        .value =
+        data.cupo_maximo || '';
 
 }
 
-async function guardarPersona() {
+async function guardarEvento() {
 
-    const telefono =
-        document
-            .getElementById('telefono')
-            .value;
+    console.log(
+        "Botón Guardar pulsado"
+    );
 
-    const nombre =
-        document
-            .getElementById('nombre')
-            .value;
-
-    const correo =
-        document
-            .getElementById('correo')
-            .value;
-
-    const dia =
-        Number(
+    console.log({
+        titulo:
             document
-                .getElementById('dia')
-                .value
+                .getElementById('tituloEvento')
+                .value,
+
+        cupo_maximo:
+            Number(
+                document
+                    .getElementById('cupoEvento')
+                    .value
+            )
+    });
+
+    const {
+        data,
+        error
+    } = await supabaseClient
+
+        .from('eventos')
+
+        .update({
+
+            titulo:
+                document
+                    .getElementById('tituloEvento')
+                    .value,
+
+            tematica:
+                document
+                    .getElementById('tematicaEvento')
+                    .value,
+
+            fecha:
+                document
+                    .getElementById('fechaEvento')
+                    .value,
+
+            horario:
+                document
+                    .getElementById('horarioEvento')
+                    .value,
+
+            aportacion:
+                document
+                    .getElementById('aportacionEvento')
+                    .value,
+
+            descripcion:
+                document
+                    .getElementById('descripcionEvento')
+                    .value,
+
+            registro:
+                document
+                    .getElementById('urlEvento')
+                    .value,
+
+            cupo_maximo:
+                Number(
+                    document
+                        .getElementById('cupoEvento')
+                        .value
+                )
+
+        })
+
+        .eq(
+            'id',
+            eventoActualId
+        )
+
+        .select();
+
+    console.log("DATA:");
+    console.log(data);
+
+    console.log("ERROR:");
+    console.log(error);
+
+    const mensaje =
+        document.getElementById(
+            'mensaje'
         );
 
-    const mes =
-        Number(
-            document
-                .getElementById('mes')
-                .value
-        );
+    if(error){
 
-    if(personaActualId){
+        mensaje.textContent =
+            'Error al guardar';
 
-        const {
-            error
-        } = await supabaseClient
-
-            .from('personas')
-
-            .update({
-
-                nombre,
-
-                correo,
-
-                dia_cumple: dia,
-
-                mes_cumple: mes
-
-            })
-
-            .eq(
-                'id',
-                personaActualId
-            );
-
-        if(error){
-
-            console.error(error);
-
-            return;
-
-        }
-
-        document
-            .getElementById('mensaje')
-            .textContent =
-            'Persona actualizada';
-
-    }
-    else{
-
-        const {
-            error
-        } = await supabaseClient
-
-            .from('personas')
-
-            .insert({
-
-                telefono,
-
-                nombre,
-
-                correo,
-
-                dia_cumple: dia,
-
-                mes_cumple: mes
-
-            });
-
-        if(error){
-
-            console.error(error);
-
-            return;
-
-        }
-
-        document
-            .getElementById('mensaje')
-            .textContent =
-            'Persona creada';
+        return;
 
     }
 
-}
+    mensaje.textContent =
+        'Evento actualizado correctamente';
 
-document
-    .getElementById('buscarBtn')
-    .addEventListener(
-        'click',
-        buscarPersona
-    );
+};
 
-document
-    .getElementById('guardarBtn')
-    .addEventListener(
-        'click',
-        guardarPersona
-    );
+cargarEvento();
 
 </script>
 
 </body>
+
 </html>
