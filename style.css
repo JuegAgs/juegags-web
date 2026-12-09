@@ -357,6 +357,69 @@ footer {
 
 }
 
+        
+        /* ===================================================== */
+        /* AVISO DE PRIVACIDAD */
+        /* ===================================================== */
+        .footer-legal {
+
+            display: flex;
+
+            justify-content: center;
+
+            flex-wrap: wrap;
+
+            gap: 10px;
+
+            margin: 15px 0;
+
+        }
+
+        .footer-legal a,
+        .footer-legal a:link,
+        .footer-legal a:visited {
+
+            display: inline-block;
+
+            padding: 8px 14px;
+
+            border: 1px solid rgba(255,255,255,.5);
+
+            border-radius: 6px;
+
+            background: rgba(255,255,255,.10);
+
+            color: #ffffff !important;
+
+            text-decoration: none;
+
+            font-size: 0.85rem;
+
+            font-weight: 600;
+
+            transition: all .2s ease;
+
+        }
+
+.footer-legal a:hover {
+
+    background: rgba(255,255,255,.20);
+
+    border-color: rgba(255,255,255,.8);
+
+    color: #ffffff !important;
+
+    transform: translateY(-1px);
+
+}
+
+.footer-legal a:active {
+
+    color: #ffffff !important;
+
+}
+
+
 /* ===================================================== */
 /* RESPONSIVE DESIGN - TABLETS Y MÓVILES */
 /* ===================================================== */
@@ -373,7 +436,10 @@ footer {
 
 }
 
-/* TABLETS */
+        /* ===================================================== */
+        /* TABLETS */
+        /* ===================================================== */
+
 
 @media (max-width: 768px) {
 
@@ -473,8 +539,10 @@ footer {
     }
 
 }
+        /* ===================================================== */
+        /* MÓVILES */
+        /* ===================================================== */
 
-/* MÓVILES */
 
 @media (max-width: 480px) {
 
@@ -574,8 +642,9 @@ footer {
     }
 
 }
-
-/* MÓVILES MUY PEQUEÑOS */
+        /* ===================================================== */
+        /* MÓVILES MUY PEQUEÑOS */
+        /* ===================================================== */
 
 @media (max-width: 360px) {
 
@@ -595,93 +664,4 @@ footer {
     .card {
         padding: 12px;
     }
-
-    .footer-legal {
-
-background: red;
-
-}
-
-.footer-legal a,
-.footer-legal a:link,
-.footer-legal a:visited {
-
-    display: inline-block !important;
-
-    padding: 10px 16px !important;
-
-    background: red !important;
-
-    border: 3px solid yellow !important;
-
-    border-radius: 8px !important;
-
-    color: white !important;
-
-    text-decoration: none !important;
-
-    font-weight: bold !important;
-
-}
-
-    /* AVISO DE PRIVACIDAD */
-/*
-.footer-legal {
-
-    display: flex;
-
-    justify-content: center;
-
-    flex-wrap: wrap;
-
-    gap: 10px;
-
-    margin: 15px 0;
-
-}
-
-.footer-legal a,
-.footer-legal a:link,
-.footer-legal a:visited {
-
-    display: inline-block;
-
-    padding: 8px 14px;
-
-    border: 1px solid rgba(255,255,255,.5);
-
-    border-radius: 6px;
-
-    background: rgba(255,255,255,.10);
-
-    color: #ffffff !important;
-
-    text-decoration: none;
-
-    font-size: 0.85rem;
-
-    font-weight: 600;
-
-    transition: all .2s ease;
-
-}
-
-.footer-legal a:hover {
-
-    background: rgba(255,255,255,.20);
-
-    border-color: rgba(255,255,255,.8);
-
-    color: #ffffff !important;
-
-    transform: translateY(-1px);
-
-}
-
-.footer-legal a:active {
-
-    color: #ffffff !important;
-
-}*/
-
 }
