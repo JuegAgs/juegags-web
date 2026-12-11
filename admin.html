@@ -51,6 +51,30 @@
             font-weight: 700;
         }
 
+        .admin-session-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-home-link,
+        .admin-home-link:link,
+        .admin-home-link:visited {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 6px;
+            background: #1252a2;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .admin-home-link:hover {
+            background: #003370;
+            color: #ffffff;
+        }
+
         .admin-session-bar button {
             border: 0;
             border-radius: 6px;
@@ -156,6 +180,18 @@
                 width: 100%;
             }
 
+            .admin-session-actions {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .admin-home-link,
+            .admin-session-actions button {
+                width: 100%;
+                box-sizing: border-box;
+                text-align: center;
+            }
+
         }
 
     </style>
@@ -187,13 +223,25 @@
 
         </span>
 
-        <button
-            type="button"
-            id="cerrarSesion">
+        <div class="admin-session-actions">
 
-            Cerrar sesión
+            <a
+                href="./index.html"
+                class="admin-home-link">
 
-        </button>
+                Volver a JuegAgs
+
+            </a>
+
+            <button
+                type="button"
+                id="cerrarSesion">
+
+                Cerrar sesión
+
+            </button>
+
+        </div>
 
     </div>
 
