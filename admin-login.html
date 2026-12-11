@@ -3,148 +3,528 @@
 
 <head>
 
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-<title>Login Comité JuegAgs</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
-<style>
+    <title>JuegAgs® - Acceso del Comité</title>
 
-body{
+    <link
+        rel="stylesheet"
+        href="./style.css">
 
-    font-family: Arial, sans-serif;
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    max-width: 500px;
+    <style>
 
-    margin: 50px auto;
+        .login-container {
+            max-width: 520px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
 
-    padding: 20px;
+        .login-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(0, 51, 112, 0.12);
+        }
 
-}
+        .login-card h2 {
+            margin-top: 0;
+        }
 
-input{
+        .login-card label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 700;
+        }
 
-    width:100%;
+        .login-card input {
+            width: 100%;
+            box-sizing: border-box;
+        }
 
-    padding:12px;
+        .login-actions {
+            margin-top: 18px;
+        }
 
-    box-sizing:border-box;
+        .login-actions .btn {
+            width: 100%;
+        }
 
-}
+        .login-message {
+            min-height: 24px;
+            margin-top: 18px;
+            font-weight: 700;
+        }
 
-button{
+        .login-message.info {
+            color: var(--primary-color);
+        }
 
-    margin-top:15px;
+        .login-message.success {
+            color: #16794a;
+        }
 
-    padding:12px 20px;
+        .login-message.error {
+            color: #c0392b;
+        }
 
-    cursor:pointer;
+        .login-note {
+            margin-top: 18px;
+            color: #64748b;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
 
-}
+        .session-card {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 10px;
+            background: #f2f7ff;
+        }
 
-#mensaje{
+        .session-card.visible {
+            display: block;
+        }
 
-    margin-top:20px;
-
-    font-weight:bold;
-
-}
-
-</style>
+    </style>
 
 </head>
 
 <body>
 
-<h1>Acceso Comité JuegAgs</h1>
+    <header>
 
-<input
-    type="email"
-    id="correo"
-    placeholder="correo@ejemplo.com">
+        <div class="header-content">
 
-<button id="loginBtn">
+            <img
+                src="./assets/images/Juegags_color.png"
+                alt="JuegAgs"
+                class="site-logo">
 
-    Enviar enlace
+        </div>
 
-</button>
+    </header>
 
-<p id="mensaje"></p>
+    <nav aria-label="Acceso al panel administrativo">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <a class="nav-link active">
+            Acceso Comité
+        </a>
 
-<script>
+    </nav>
 
-const supabaseUrl =
-    'https://jodnxiieuhtonqarphmp.supabase.co/';
+    <main class="login-container">
 
-const supabaseKey =
-    'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+        <section class="login-card">
 
-const supabaseClient =
-    window.supabase.createClient(
-        supabaseUrl,
-        supabaseKey
-    );
+            <h2>Acceso del Comité</h2>
 
-async function login() {
+            <p>
+                Introduce el correo autorizado.
+                Recibirás un enlace seguro para acceder
+                al panel administrativo.
+            </p>
 
-    const correo =
+            <form id="loginForm">
 
-        document
-            .getElementById(
+                <label for="correo">
+                    Correo electrónico
+                </label>
+
+                <input
+                    type="email"
+                    id="correo"
+                    class="search-box"
+                    placeholder="correo@ejemplo.com"
+                    autocomplete="email"
+                    required>
+
+                <div class="login-actions">
+
+                    <button
+                        type="submit"
+                        class="btn"
+                        id="loginBtn">
+
+                        Enviar enlace de acceso
+
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p
+                id="mensaje"
+                class="login-message"
+                aria-live="polite">
+            </p>
+
+            <div
+                id="sessionCard"
+                class="session-card">
+
+                <strong>
+                    Sesión encontrada
+                </strong>
+
+                <p id="sessionText"></p>
+
+                <button
+                    type="button"
+                    class="btn"
+                    id="continuarBtn">
+
+                    Continuar al panel
+
+                </button>
+
+            </div>
+
+            <p class="login-note">
+
+                El acceso está limitado a las cuentas
+                previamente autorizadas en el comité de JuegAgs.
+
+            </p>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        const supabaseUrl =
+            'https://jodnxiieuhtonqarphmp.supabase.co';
+
+        const supabaseKey =
+            'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+
+        const supabaseClient =
+            window.supabase.createClient(
+                supabaseUrl,
+                supabaseKey
+            );
+
+        const loginForm =
+            document.getElementById(
+                'loginForm'
+            );
+
+        const correoInput =
+            document.getElementById(
                 'correo'
-            )
-            .value;
+            );
 
-    const { error } =
+        const loginBtn =
+            document.getElementById(
+                'loginBtn'
+            );
 
-        await supabaseClient
-            .auth
-            .signInWithOtp({
-
-                email: correo,
-
-                options: {
-
-                    emailRedirectTo:
-                        window.location.origin
-                        + '/admin.html'
-
-                }
-
-            });
-
-    const mensaje =
-
-        document
-            .getElementById(
+        const mensaje =
+            document.getElementById(
                 'mensaje'
             );
 
-    if(error){
+        const sessionCard =
+            document.getElementById(
+                'sessionCard'
+            );
 
-        mensaje.textContent =
-            error.message;
+        const sessionText =
+            document.getElementById(
+                'sessionText'
+            );
 
-        return;
+        const continuarBtn =
+            document.getElementById(
+                'continuarBtn'
+            );
 
-    }
+        function mostrarMensaje(
+            texto,
+            tipo = 'info'
+        ) {
 
-    mensaje.textContent =
-        'Correo enviado correctamente';
+            mensaje.textContent =
+                texto;
 
-}
+            mensaje.className =
+                `login-message ${tipo}`;
 
-document
-    .getElementById(
-        'loginBtn'
-    )
-    .addEventListener(
-        'click',
-        login
-    );
+        }
 
-</script>
+        function obtenerUrlRetorno() {
+
+            return new URL(
+                './admin-login.html',
+                window.location.href
+            ).href;
+
+        }
+
+        function obtenerUrlAdmin() {
+
+            return new URL(
+                './admin.html',
+                window.location.href
+            ).href;
+
+        }
+
+        async function validarAdministrador(
+            user
+        ) {
+
+            const {
+                data: administrador,
+                error
+            } = await supabaseClient
+
+                .from('administradores')
+
+                .select(
+                    'id, user_id, correo, nombre, rol, activo'
+                )
+
+                .eq(
+                    'user_id',
+                    user.id
+                )
+
+                .eq(
+                    'activo',
+                    true
+                )
+
+                .maybeSingle();
+
+            if (error) {
+
+                console.error(error);
+
+                return {
+                    autorizado: false,
+                    error
+                };
+
+            }
+
+            return {
+
+                autorizado:
+                    Boolean(administrador),
+
+                administrador
+
+            };
+
+        }
+
+        async function revisarSesion() {
+
+            mostrarMensaje(
+                'Comprobando sesión...',
+                'info'
+            );
+
+            const {
+                data,
+                error
+            } = await supabaseClient
+                .auth
+                .getSession();
+
+            if (error) {
+
+                console.error(error);
+
+                mostrarMensaje(
+                    'No se pudo comprobar la sesión.',
+                    'error'
+                );
+
+                return;
+
+            }
+
+            const session =
+                data.session;
+
+            if (!session) {
+
+                mostrarMensaje(
+                    '',
+                    'info'
+                );
+
+                return;
+
+            }
+
+            const validacion =
+                await validarAdministrador(
+                    session.user
+                );
+
+            if (!validacion.autorizado) {
+
+                await supabaseClient
+                    .auth
+                    .signOut();
+
+                mostrarMensaje(
+                    'Esta cuenta no está autorizada para acceder al panel.',
+                    'error'
+                );
+
+                sessionCard.classList.remove(
+                    'visible'
+                );
+
+                return;
+
+            }
+
+            const administrador =
+                validacion.administrador;
+
+            mostrarMensaje(
+                'Cuenta autorizada.',
+                'success'
+            );
+
+            sessionText.textContent =
+                `${administrador.nombre} · ${administrador.rol}`;
+
+            sessionCard.classList.add(
+                'visible'
+            );
+
+        }
+
+        async function enviarEnlace(
+            event
+        ) {
+
+            event.preventDefault();
+
+            const correo =
+                correoInput
+                    .value
+                    .trim()
+                    .toLowerCase();
+
+            if (!correo) {
+
+                mostrarMensaje(
+                    'Escribe tu correo electrónico.',
+                    'error'
+                );
+
+                correoInput.focus();
+
+                return;
+
+            }
+
+            loginBtn.disabled =
+                true;
+
+            mostrarMensaje(
+                'Enviando enlace seguro...',
+                'info'
+            );
+
+            const {
+                error
+            } = await supabaseClient
+                .auth
+                .signInWithOtp({
+
+                    email:
+                        correo,
+
+                    options: {
+
+                        shouldCreateUser:
+                            false,
+
+                        emailRedirectTo:
+                            obtenerUrlRetorno()
+
+                    }
+
+                });
+
+            loginBtn.disabled =
+                false;
+
+            if (error) {
+
+                console.error(error);
+
+                mostrarMensaje(
+                    `No se pudo enviar el enlace: ${error.message}`,
+                    'error'
+                );
+
+                return;
+
+            }
+
+            mostrarMensaje(
+                'Enlace enviado. Revisa tu correo y ábrelo en este mismo navegador.',
+                'success'
+            );
+
+        }
+
+        loginForm.addEventListener(
+            'submit',
+            enviarEnlace
+        );
+
+        continuarBtn.addEventListener(
+            'click',
+            function () {
+
+                window.location.href =
+                    obtenerUrlAdmin();
+
+            }
+        );
+
+        supabaseClient
+            .auth
+            .onAuthStateChange(
+                function (
+                    event,
+                    session
+                ) {
+
+                    if (
+                        event ===
+                            'SIGNED_IN' &&
+                        session
+                    ) {
+
+                        revisarSesion();
+
+                    }
+
+                }
+            );
+
+        revisarSesion();
+
+    </script>
 
 </body>
 

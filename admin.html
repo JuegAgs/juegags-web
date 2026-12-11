@@ -3,350 +3,1301 @@
 
 <head>
 
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
-<title>
-JuegAgs® - Administración
-</title>
+    <title>JuegAgs® - Administración</title>
 
-<link
-rel="stylesheet"
-href="./style.css">
+    <link
+        rel="stylesheet"
+        href="./style.css">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+
+        body {
+            visibility: hidden;
+        }
+
+        body.auth-ready {
+            visibility: visible;
+        }
+
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-session-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 20px;
+            background: #eaf3ff;
+            border-bottom: 1px solid #c9dcf4;
+        }
+
+        .admin-session-info {
+            color: #003370;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .admin-session-bar button {
+            border: 0;
+            border-radius: 6px;
+            padding: 8px 14px;
+            background: #64748b;
+            color: #ffffff;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .admin-session-bar button:hover {
+            background: #475569;
+        }
+
+        .admin-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .admin-field {
+            margin-bottom: 16px;
+        }
+
+        .admin-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .admin-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 4px 0 20px;
+            font-weight: 700;
+        }
+
+        .admin-check input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .admin-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-secondary {
+            background-color: #1252a2;
+        }
+
+        .btn-muted {
+            background-color: #64748b;
+        }
+
+        .admin-message {
+            min-height: 24px;
+            margin-top: 16px;
+            font-weight: 700;
+        }
+
+        .admin-message.success {
+            color: #16794a;
+        }
+
+        .admin-message.error {
+            color: #c0392b;
+        }
+
+        .admin-message.info {
+            color: #005fc5;
+        }
+
+        .admin-placeholder {
+            padding: 28px 10px;
+            text-align: center;
+        }
+
+        .admin-status {
+            margin-top: -10px;
+            margin-bottom: 18px;
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+
+        @media (max-width: 600px) {
+
+            .admin-session-bar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .admin-toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-toolbar .btn {
+                width: 100%;
+            }
+
+        }
+
+    </style>
 
 </head>
 
 <body>
 
-<header>
+    <header>
 
-    <div class="header-content">
+        <div class="header-content">
 
-        <img
-            src="./assets/images/Juegags_color.png"
-            alt="JuegAgs"
-            class="site-logo">
+            <img
+                src="./assets/images/Juegags_color.png"
+                alt="JuegAgs"
+                class="site-logo">
 
-    </div>
+        </div>
 
-</header>
+    </header>
 
-<nav>
+    <div class="admin-session-bar">
 
-    <a class="nav-link active">
+        <span
+            id="adminSessionInfo"
+            class="admin-session-info">
 
-        Eventos
+            Comprobando acceso...
 
-    </a>
-
-    <a class="nav-link">
-
-        Personas
-
-    </a>
-
-    <a class="nav-link">
-
-        Registros
-
-    </a>
-
-</nav>
-
-<div class="container">
-
-    <div class="card">
-
-        <h2>
-
-            Evento Activo
-
-        </h2>
-
-        <p>
-
-            Modifica los datos
-            del evento activo.
-
-        </p>
-
-        <label>Título</label>
-
-        <input
-            type="text"
-            id="tituloEvento"
-            class="search-box">
-
-        <label>Temática</label>
-
-        <input
-            type="text"
-            id="tematicaEvento"
-            class="search-box">
-
-        <label>Fecha</label>
-
-        <input
-            type="text"
-            id="fechaEvento"
-            class="search-box">
-
-        <label>Horario</label>
-
-        <input
-            type="text"
-            id="horarioEvento"
-            class="search-box">
-
-        <label>Aportación</label>
-
-        <input
-            type="text"
-            id="aportacionEvento"
-            class="search-box">
-
-        <label>Cupo Máximo</label>
-
-        <input
-            type="number"
-            id="cupoEvento"
-            class="search-box">
-
-        <label>URL Registro</label>
-
-        <input
-            type="text"
-            id="urlEvento"
-            class="search-box">
-
-        <label>Descripción</label>
-
-        <textarea
-            id="descripcionEvento"
-            class="search-box"
-            rows="5"></textarea>
+        </span>
 
         <button
-            class="btn"
-            id="guardarEvento">
+            type="button"
+            id="cerrarSesion">
 
-            Guardar Evento
+            Cerrar sesión
 
         </button>
 
-        <p id="mensaje"></p>
-
     </div>
 
-</div>
+    <nav aria-label="Secciones de administración">
 
-<script>
+        <a
+            class="nav-link active"
+            data-admin-target="eventos">
 
-const supabaseUrl =
-'https://jodnxiieuhtonqarphmp.supabase.co';
+            Eventos
 
-const supabaseKey =
-'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+        </a>
 
-const supabaseClient =
-window.supabase.createClient(
-    supabaseUrl,
-    supabaseKey
-);
+        <a
+            class="nav-link"
+            data-admin-target="personas">
 
-let eventoActualId = null;
+            Personas
 
-async function cargarEvento() {
+        </a>
 
-    const {
-        data,
-        error
-    } = await supabaseClient
+        <a
+            class="nav-link"
+            data-admin-target="registros">
 
-        .from('eventos')
+            Registros
 
-        .select('*')
+        </a>
 
-        .eq('activo', true)
+    </nav>
 
-        .maybeSingle();
+    <main class="container">
 
-    if(error){
+        <!-- PANEL DE EVENTOS -->
 
-        console.error(error);
+        <section
+            id="panel-eventos"
+            class="admin-panel active">
 
-        return;
+            <div class="card">
 
-    }
+                <h2>Administración de Eventos</h2>
 
-    if(!data){
+                <p>
+                    Selecciona un evento existente para modificarlo
+                    o crea uno nuevo.
+                </p>
 
-        document
-            .getElementById('mensaje')
-            .textContent =
-            'No existe evento activo';
+                <div class="admin-toolbar">
 
-        return;
+                    <div
+                        class="admin-field"
+                        style="margin-bottom: 0;">
 
-    }
+                        <label for="selectorEventos">
+                            Seleccionar evento
+                        </label>
 
-    eventoActualId =
-        data.id;
+                        <select
+                            id="selectorEventos"
+                            class="search-box"
+                            style="margin-bottom: 0;">
 
-    document
-        .getElementById('tituloEvento')
-        .value =
-        data.titulo || '';
+                            <option value="">
+                                Cargando eventos...
+                            </option>
 
-    document
-        .getElementById('tematicaEvento')
-        .value =
-        data.tematica || '';
+                        </select>
 
-    document
-        .getElementById('fechaEvento')
-        .value =
-        data.fecha || '';
+                    </div>
 
-    document
-        .getElementById('horarioEvento')
-        .value =
-        data.horario || '';
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="nuevoEvento">
 
-    document
-        .getElementById('aportacionEvento')
-        .value =
-        data.aportacion || '';
+                        Nuevo Evento
 
-    document
-        .getElementById('descripcionEvento')
-        .value =
-        data.descripcion || '';
+                    </button>
 
-    document
-        .getElementById('urlEvento')
-        .value =
-        data.registro || '';
+                </div>
 
-    document
-        .getElementById('cupoEvento')
-        .value =
-        data.cupo_maximo || '';
+                <p
+                    id="estadoEdicion"
+                    class="admin-status">
+                </p>
 
-}
+                <div class="admin-check">
 
-async function guardarEvento() {
+                    <input
+                        type="checkbox"
+                        id="activoEvento">
 
-    console.log(
-        "Botón Guardar pulsado"
-    );
+                    <label for="activoEvento">
+                        Evento abierto y visible en la página
+                    </label>
 
-    console.log({
-        titulo:
-            document
-                .getElementById('tituloEvento')
-                .value,
+                </div>
 
-        cupo_maximo:
-            Number(
-                document
-                    .getElementById('cupoEvento')
-                    .value
-            )
-    });
+                <div class="admin-field">
 
-    const {
-        data,
-        error
-    } = await supabaseClient
+                    <label for="tituloEvento">
+                        Título
+                    </label>
 
-        .from('eventos')
+                    <input
+                        type="text"
+                        id="tituloEvento"
+                        class="search-box"
+                        autocomplete="off">
 
-        .update({
+                </div>
+
+                <div class="admin-field">
+
+                    <label for="tematicaEvento">
+                        Temática
+                    </label>
+
+                    <input
+                        type="text"
+                        id="tematicaEvento"
+                        class="search-box"
+                        autocomplete="off">
+
+                </div>
+
+                <div class="admin-field">
+
+                    <label for="fechaEvento">
+                        Fecha
+                    </label>
+
+                    <input
+                        type="text"
+                        id="fechaEvento"
+                        class="search-box"
+                        placeholder="Ej. 18 de diciembre de 2026"
+                        autocomplete="off">
+
+                </div>
+
+                <div class="admin-field">
+
+                    <label for="horarioEvento">
+                        Horario
+                    </label>
+
+                    <input
+                        type="text"
+                        id="horarioEvento"
+                        class="search-box"
+                        placeholder="Ej. 17:00 - 23:00"
+                        autocomplete="off">
+
+                </div>
+
+                <div class="admin-field">
+
+                    <label for="aportacionEvento">
+                        Aportación
+                    </label>
+
+                    <input
+                        type="text"
+                        id="aportacionEvento"
+                        class="search-box"
+                        placeholder="Ej. $50 MXN"
+                        autocomplete="off">
+
+                </div>
+
+                <div class="admin-field">
+
+                    <label for="cupoEvento">
+                        Cupo máximo
+                    </label>
+
+                    <input
+                        type="number"
+                        id="cupoEvento"
+                        class="search-box"
+                        min="1"
+                        step="1">
+
+                </div>
+
+                <div class="admin-field">
+
+                    <label for="urlEvento">
+                        URL de registro
+                    </label>
+
+                    <input
+                        type="text"
+                        id="urlEvento"
+                        class="search-box"
+                        placeholder="TBD o enlace del formulario"
+                        autocomplete="off">
+
+                </div>
+
+                <div class="admin-field">
+
+                    <label for="descripcionEvento">
+                        Descripción
+                    </label>
+
+                    <textarea
+                        id="descripcionEvento"
+                        class="search-box"
+                        rows="5"></textarea>
+
+                </div>
+
+                <div class="admin-actions">
+
+                    <button
+                        type="button"
+                        class="btn"
+                        id="guardarEvento">
+
+                        Guardar Evento
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-muted"
+                        id="cancelarNuevo"
+                        hidden>
+
+                        Cancelar nuevo
+
+                    </button>
+
+                </div>
+
+                <p
+                    id="mensaje"
+                    class="admin-message"
+                    aria-live="polite">
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- PANEL DE PERSONAS -->
+
+        <section
+            id="panel-personas"
+            class="admin-panel">
+
+            <div class="card admin-placeholder">
+
+                <h2>Personas</h2>
+
+                <p>
+                    La administración de personas se habilitará
+                    cuando terminemos sus políticas de seguridad.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- PANEL DE REGISTROS -->
+
+        <section
+            id="panel-registros"
+            class="admin-panel">
+
+            <div class="card admin-placeholder">
+
+                <h2>Registros</h2>
+
+                <p>
+                    La consulta de inscripciones y asistentes
+                    se habilitará en una siguiente versión.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        const supabaseUrl =
+            'https://jodnxiieuhtonqarphmp.supabase.co';
+
+        const supabaseKey =
+            'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+
+        const supabaseClient =
+            window.supabase.createClient(
+                supabaseUrl,
+                supabaseKey
+            );
+
+        let eventosDisponibles = [];
+        let eventoActualId = null;
+        let creandoEvento = false;
+        let administradorActual = null;
+
+        const campos = {
+
+            selector:
+                document.getElementById(
+                    'selectorEventos'
+                ),
+
+            activo:
+                document.getElementById(
+                    'activoEvento'
+                ),
 
             titulo:
-                document
-                    .getElementById('tituloEvento')
-                    .value,
+                document.getElementById(
+                    'tituloEvento'
+                ),
 
             tematica:
-                document
-                    .getElementById('tematicaEvento')
-                    .value,
+                document.getElementById(
+                    'tematicaEvento'
+                ),
 
             fecha:
-                document
-                    .getElementById('fechaEvento')
-                    .value,
+                document.getElementById(
+                    'fechaEvento'
+                ),
 
             horario:
-                document
-                    .getElementById('horarioEvento')
-                    .value,
+                document.getElementById(
+                    'horarioEvento'
+                ),
 
             aportacion:
-                document
-                    .getElementById('aportacionEvento')
-                    .value,
+                document.getElementById(
+                    'aportacionEvento'
+                ),
 
-            descripcion:
-                document
-                    .getElementById('descripcionEvento')
-                    .value,
+            cupo:
+                document.getElementById(
+                    'cupoEvento'
+                ),
 
             registro:
-                document
-                    .getElementById('urlEvento')
-                    .value,
+                document.getElementById(
+                    'urlEvento'
+                ),
 
-            cupo_maximo:
-                Number(
-                    document
-                        .getElementById('cupoEvento')
-                        .value
+            descripcion:
+                document.getElementById(
+                    'descripcionEvento'
+                ),
+
+            mensaje:
+                document.getElementById(
+                    'mensaje'
+                ),
+
+            estado:
+                document.getElementById(
+                    'estadoEdicion'
+                ),
+
+            guardar:
+                document.getElementById(
+                    'guardarEvento'
+                ),
+
+            cancelar:
+                document.getElementById(
+                    'cancelarNuevo'
+                ),
+
+            sesion:
+                document.getElementById(
+                    'adminSessionInfo'
                 )
 
-        })
+        };
 
-        .eq(
-            'id',
-            eventoActualId
-        )
+        function obtenerUrlLogin() {
 
-        .select();
+            return new URL(
+                './admin-login.html',
+                window.location.href
+            ).href;
 
-    console.log("DATA:");
-    console.log(data);
+        }
 
-    console.log("ERROR:");
-    console.log(error);
+        function mostrarPagina() {
 
-    const mensaje =
-        document.getElementById(
-            'mensaje'
+            document.body.classList.add(
+                'auth-ready'
+            );
+
+        }
+
+        function mostrarMensaje(
+            texto,
+            tipo = 'info'
+        ) {
+
+            campos.mensaje.textContent =
+                texto;
+
+            campos.mensaje.className =
+                `admin-message ${tipo}`;
+
+        }
+
+        function limpiarMensaje() {
+
+            mostrarMensaje(
+                '',
+                'info'
+            );
+
+        }
+
+        async function validarAcceso() {
+
+            const {
+                data: sessionData,
+                error: sessionError
+            } = await supabaseClient
+                .auth
+                .getSession();
+
+            if (
+                sessionError ||
+                !sessionData.session
+            ) {
+
+                window.location.replace(
+                    obtenerUrlLogin()
+                );
+
+                return false;
+
+            }
+
+            const user =
+                sessionData.session.user;
+
+            const {
+                data: administrador,
+                error: adminError
+            } = await supabaseClient
+
+                .from('administradores')
+
+                .select(
+                    'id, user_id, correo, nombre, rol, activo'
+                )
+
+                .eq(
+                    'user_id',
+                    user.id
+                )
+
+                .eq(
+                    'activo',
+                    true
+                )
+
+                .maybeSingle();
+
+            if (
+                adminError ||
+                !administrador
+            ) {
+
+                console.error(
+                    adminError
+                );
+
+                await supabaseClient
+                    .auth
+                    .signOut();
+
+                window.location.replace(
+                    obtenerUrlLogin()
+                );
+
+                return false;
+
+            }
+
+            administradorActual =
+                administrador;
+
+            campos.sesion.textContent =
+                `${administrador.nombre} · ${administrador.rol}`;
+
+            mostrarPagina();
+
+            return true;
+
+        }
+
+        function cambiarPanel(nombre) {
+
+            document
+                .querySelectorAll(
+                    '.admin-panel'
+                )
+                .forEach(function (panel) {
+
+                    panel.classList.remove(
+                        'active'
+                    );
+
+                });
+
+            document
+                .querySelectorAll(
+                    'nav .nav-link'
+                )
+                .forEach(function (enlace) {
+
+                    enlace.classList.remove(
+                        'active'
+                    );
+
+                });
+
+            document
+                .getElementById(
+                    `panel-${nombre}`
+                )
+                .classList.add(
+                    'active'
+                );
+
+            document
+                .querySelector(
+                    `[data-admin-target="${nombre}"]`
+                )
+                .classList.add(
+                    'active'
+                );
+
+        }
+
+        function rellenarFormulario(evento) {
+
+            eventoActualId =
+                evento.id;
+
+            creandoEvento =
+                false;
+
+            campos.activo.checked =
+                Boolean(
+                    evento.activo
+                );
+
+            campos.titulo.value =
+                evento.titulo || '';
+
+            campos.tematica.value =
+                evento.tematica || '';
+
+            campos.fecha.value =
+                evento.fecha || '';
+
+            campos.horario.value =
+                evento.horario || '';
+
+            campos.aportacion.value =
+                evento.aportacion || '';
+
+            campos.cupo.value =
+                evento.cupo_maximo ?? '';
+
+            campos.registro.value =
+                evento.registro || '';
+
+            campos.descripcion.value =
+                evento.descripcion || '';
+
+            campos.estado.textContent =
+                `Editando evento #${evento.id}${
+                    evento.activo
+                        ? ' · Activo'
+                        : ' · Cerrado'
+                }`;
+
+            campos.guardar.textContent =
+                'Guardar Evento';
+
+            campos.cancelar.hidden =
+                true;
+
+            limpiarMensaje();
+
+        }
+
+        function prepararEventoNuevo() {
+
+            eventoActualId =
+                null;
+
+            creandoEvento =
+                true;
+
+            campos.selector.value =
+                '';
+
+            campos.activo.checked =
+                false;
+
+            campos.titulo.value =
+                '';
+
+            campos.tematica.value =
+                '';
+
+            campos.fecha.value =
+                '';
+
+            campos.horario.value =
+                '';
+
+            campos.aportacion.value =
+                '';
+
+            campos.cupo.value =
+                '';
+
+            campos.registro.value =
+                'TBD';
+
+            campos.descripcion.value =
+                '';
+
+            campos.estado.textContent =
+                'Creando un evento nuevo';
+
+            campos.guardar.textContent =
+                'Crear Evento';
+
+            campos.cancelar.hidden =
+                false;
+
+            limpiarMensaje();
+
+            campos.titulo.focus();
+
+        }
+
+        function obtenerPayload() {
+
+            const titulo =
+                campos.titulo
+                    .value
+                    .trim();
+
+            const cupoTexto =
+                campos.cupo
+                    .value
+                    .trim();
+
+            if (!titulo) {
+
+                mostrarMensaje(
+                    'Escribe el título del evento.',
+                    'error'
+                );
+
+                campos.titulo.focus();
+
+                return null;
+
+            }
+
+            if (
+                cupoTexto &&
+                Number(cupoTexto) < 1
+            ) {
+
+                mostrarMensaje(
+                    'El cupo máximo debe ser mayor que cero.',
+                    'error'
+                );
+
+                campos.cupo.focus();
+
+                return null;
+
+            }
+
+            return {
+
+                activo:
+                    campos.activo.checked,
+
+                titulo:
+                    titulo,
+
+                tematica:
+                    campos.tematica
+                        .value
+                        .trim(),
+
+                fecha:
+                    campos.fecha
+                        .value
+                        .trim(),
+
+                horario:
+                    campos.horario
+                        .value
+                        .trim(),
+
+                aportacion:
+                    campos.aportacion
+                        .value
+                        .trim(),
+
+                descripcion:
+                    campos.descripcion
+                        .value
+                        .trim(),
+
+                registro:
+                    campos.registro
+                        .value
+                        .trim(),
+
+                cupo_maximo:
+                    cupoTexto
+                        ? Number(cupoTexto)
+                        : null
+
+            };
+
+        }
+
+        async function cargarEventos(
+            idPreferido = null
+        ) {
+
+            mostrarMensaje(
+                'Cargando eventos...',
+                'info'
+            );
+
+            const {
+                data,
+                error
+            } = await supabaseClient
+
+                .from('eventos')
+
+                .select('*')
+
+                .order(
+                    'id',
+                    {
+                        ascending: true
+                    }
+                );
+
+            if (error) {
+
+                console.error(error);
+
+                mostrarMensaje(
+                    `No se pudieron cargar los eventos: ${error.message}`,
+                    'error'
+                );
+
+                return;
+
+            }
+
+            eventosDisponibles =
+                data || [];
+
+            campos.selector.innerHTML =
+                '';
+
+            if (
+                !eventosDisponibles.length
+            ) {
+
+                const option =
+                    document.createElement(
+                        'option'
+                    );
+
+                option.value =
+                    '';
+
+                option.textContent =
+                    'No hay eventos creados';
+
+                campos.selector.appendChild(
+                    option
+                );
+
+                prepararEventoNuevo();
+
+                return;
+
+            }
+
+            eventosDisponibles.forEach(
+                function (evento) {
+
+                    const option =
+                        document.createElement(
+                            'option'
+                        );
+
+                    option.value =
+                        String(
+                            evento.id
+                        );
+
+                    option.textContent =
+                        evento.activo
+                            ? `${evento.titulo} (activo)`
+                            : `${evento.titulo} (cerrado)`;
+
+                    campos.selector.appendChild(
+                        option
+                    );
+
+                }
+            );
+
+            let seleccionado =
+                null;
+
+            if (
+                idPreferido !== null
+            ) {
+
+                seleccionado =
+                    eventosDisponibles.find(
+                        function (evento) {
+
+                            return (
+                                String(
+                                    evento.id
+                                ) ===
+                                String(
+                                    idPreferido
+                                )
+                            );
+
+                        }
+                    );
+
+            }
+
+            if (!seleccionado) {
+
+                seleccionado =
+                    eventosDisponibles.find(
+                        function (evento) {
+
+                            return evento.activo;
+
+                        }
+                    ) ||
+                    eventosDisponibles[0];
+
+            }
+
+            campos.selector.value =
+                String(
+                    seleccionado.id
+                );
+
+            rellenarFormulario(
+                seleccionado
+            );
+
+        }
+
+        async function guardarEvento() {
+
+            const payload =
+                obtenerPayload();
+
+            if (!payload) {
+
+                return;
+
+            }
+
+            campos.guardar.disabled =
+                true;
+
+            mostrarMensaje(
+                creandoEvento
+                    ? 'Creando evento...'
+                    : 'Guardando cambios...',
+                'info'
+            );
+
+            let data;
+            let error;
+
+            if (creandoEvento) {
+
+                const resultado =
+                    await supabaseClient
+
+                        .from('eventos')
+
+                        .insert(payload)
+
+                        .select()
+
+                        .single();
+
+                data =
+                    resultado.data;
+
+                error =
+                    resultado.error;
+
+            } else {
+
+                const resultado =
+                    await supabaseClient
+
+                        .from('eventos')
+
+                        .update(payload)
+
+                        .eq(
+                            'id',
+                            eventoActualId
+                        )
+
+                        .select()
+
+                        .single();
+
+                data =
+                    resultado.data;
+
+                error =
+                    resultado.error;
+
+            }
+
+            campos.guardar.disabled =
+                false;
+
+            if (error) {
+
+                console.error(error);
+
+                mostrarMensaje(
+                    `No se pudo guardar: ${error.message}`,
+                    'error'
+                );
+
+                return;
+
+            }
+
+            const eraNuevo =
+                creandoEvento;
+
+            const idGuardado =
+                data.id;
+
+            await cargarEventos(
+                idGuardado
+            );
+
+            mostrarMensaje(
+                eraNuevo
+                    ? 'Evento creado correctamente.'
+                    : 'Evento actualizado correctamente.',
+                'success'
+            );
+
+        }
+
+        document
+            .querySelectorAll(
+                '[data-admin-target]'
+            )
+            .forEach(function (enlace) {
+
+                enlace.addEventListener(
+                    'click',
+                    function () {
+
+                        cambiarPanel(
+                            enlace.dataset
+                                .adminTarget
+                        );
+
+                    }
+                );
+
+            });
+
+        campos.selector.addEventListener(
+            'change',
+            function () {
+
+                const evento =
+                    eventosDisponibles.find(
+                        function (item) {
+
+                            return (
+                                String(
+                                    item.id
+                                ) ===
+                                campos.selector.value
+                            );
+
+                        }
+                    );
+
+                if (evento) {
+
+                    rellenarFormulario(
+                        evento
+                    );
+
+                }
+
+            }
         );
 
-    if(error){
+        document
+            .getElementById(
+                'nuevoEvento'
+            )
+            .addEventListener(
+                'click',
+                prepararEventoNuevo
+            );
 
-        mensaje.textContent =
-            'Error al guardar';
+        campos.cancelar.addEventListener(
+            'click',
+            function () {
 
-        return;
+                cargarEventos(
+                    eventoActualId
+                );
 
-    }
+            }
+        );
 
-    mensaje.textContent =
-        'Evento actualizado correctamente';
+        campos.guardar.addEventListener(
+            'click',
+            guardarEvento
+        );
 
-};
+        document
+            .getElementById(
+                'cerrarSesion'
+            )
+            .addEventListener(
+                'click',
+                async function () {
 
-cargarEvento();
+                    await supabaseClient
+                        .auth
+                        .signOut();
 
-</script>
+                    window.location.replace(
+                        obtenerUrlLogin()
+                    );
+
+                }
+            );
+
+        async function iniciarPanel() {
+
+            const autorizado =
+                await validarAcceso();
+
+            if (!autorizado) {
+
+                return;
+
+            }
+
+            await cargarEventos();
+
+        }
+
+        iniciarPanel();
+
+    </script>
 
 </body>
 
