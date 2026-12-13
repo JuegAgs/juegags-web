@@ -1,24 +1,18 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0">
 
     <title>JuegAgs® - Administración</title>
 
-    <link
-        rel="stylesheet"
-        href="./style.css">
+    <link rel="stylesheet" href="./style.css">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
-
         body {
             visibility: hidden;
         }
@@ -41,14 +35,15 @@
             align-items: center;
             gap: 14px;
             padding: 12px 20px;
-            background: #eaf3ff;
             border-bottom: 1px solid #c9dcf4;
+            background: #eaf3ff;
         }
 
         .admin-session-info {
             color: #003370;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 700;
+            overflow-wrap: anywhere;
         }
 
         .admin-session-actions {
@@ -57,36 +52,67 @@
             gap: 10px;
         }
 
-        .admin-home-link,
-        .admin-home-link:link,
-        .admin-home-link:visited {
-            display: inline-block;
-            padding: 8px 14px;
+        .ui-button,
+        .ui-button:link,
+        .ui-button:visited {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 170px;
+            min-height: 42px;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0 16px;
+            border: 0;
             border-radius: 6px;
-            background: #1252a2;
+            background: #005fc5;
             color: #ffffff;
-            text-decoration: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
             font-weight: 700;
-            font-size: 0.9rem;
+            line-height: 1;
+            text-align: center;
+            text-decoration: none;
         }
 
-        .admin-home-link:hover {
+        .ui-button:hover {
             background: #003370;
             color: #ffffff;
         }
 
-        .admin-session-bar button {
-            border: 0;
-            border-radius: 6px;
-            padding: 8px 14px;
-            background: #64748b;
-            color: #ffffff;
-            cursor: pointer;
-            font-weight: 700;
+        .ui-button:focus-visible,
+        .nav-link:focus-visible {
+            outline: 3px solid rgba(0, 95, 197, 0.35);
+            outline-offset: 3px;
         }
 
-        .admin-session-bar button:hover {
+        .ui-button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .ui-button.secondary {
+            background: #64748b;
+        }
+
+        .ui-button.secondary:hover {
             background: #475569;
+        }
+
+        .ui-button.danger {
+            background: #a33a32;
+        }
+
+        .ui-button.danger:hover {
+            background: #802c26;
+        }
+
+        .ui-button.small {
+            min-width: 0;
+            min-height: 36px;
+            padding: 0 12px;
+            font-size: 0.88rem;
         }
 
         .admin-toolbar {
@@ -107,6 +133,13 @@
             font-weight: 700;
         }
 
+        .admin-field input,
+        .admin-field select,
+        .admin-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
         .admin-check {
             display: flex;
             align-items: center;
@@ -123,16 +156,9 @@
         .admin-actions {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 10px;
             margin-top: 8px;
-        }
-
-        .btn-secondary {
-            background-color: #1252a2;
-        }
-
-        .btn-muted {
-            background-color: #64748b;
         }
 
         .admin-message {
@@ -153,11 +179,6 @@
             color: #005fc5;
         }
 
-        .admin-placeholder {
-            padding: 28px 10px;
-            text-align: center;
-        }
-
         .admin-status {
             margin-top: -10px;
             margin-bottom: 18px;
@@ -165,124 +186,219 @@
             font-size: 0.92rem;
         }
 
-        @media (max-width: 600px) {
+        .admin-placeholder {
+            padding: 28px 10px;
+            text-align: center;
+        }
 
+        .records-filters {
+            display: grid;
+            grid-template-columns:
+                minmax(220px, 1fr)
+                minmax(220px, 1fr)
+                auto;
+            gap: 12px;
+            align-items: end;
+            margin: 18px 0;
+        }
+
+        .records-summary {
+            display: grid;
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .summary-card {
+            padding: 16px;
+            border: 1px solid #d5e0ee;
+            border-radius: 10px;
+            background: #f2f7ff;
+            text-align: center;
+        }
+
+        .summary-card strong {
+            display: block;
+            color: #003370;
+            font-size: 1.55rem;
+        }
+
+        .summary-card span {
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        .records-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .record-card {
+            padding: 18px;
+            border: 1px solid #d5e0ee;
+            border-left: 5px solid #005fc5;
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 5px 16px rgba(0, 51, 112, 0.07);
+        }
+
+        .record-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .record-head h3 {
+            margin: 0 0 4px;
+            color: #003370;
+        }
+
+        .record-event-name {
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .record-badge {
+            display: inline-block;
+            flex-shrink: 0;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #eaf8f0;
+            color: #16794a;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .record-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 8px 18px;
+            margin: 14px 0;
+        }
+
+        .record-grid p {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-state {
+            padding: 28px;
+            border-radius: 10px;
+            background: #f2f7ff;
+            text-align: center;
+        }
+
+        .empty-state h3 {
+            margin-top: 0;
+            color: #003370;
+        }
+
+        .records-loading {
+            padding: 18px;
+            color: #64748b;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
             .admin-session-bar {
                 align-items: stretch;
                 flex-direction: column;
             }
 
-            .admin-toolbar {
-                grid-template-columns: 1fr;
-            }
-
-            .admin-toolbar .btn {
-                width: 100%;
-            }
-
-            .admin-session-actions {
+            .admin-session-actions,
+            .admin-actions {
                 display: grid;
                 grid-template-columns: 1fr;
             }
 
-            .admin-home-link,
-            .admin-session-actions button {
+            .ui-button,
+            .ui-button:link,
+            .ui-button:visited {
                 width: 100%;
-                box-sizing: border-box;
-                text-align: center;
+                min-width: 0;
             }
 
+            .admin-toolbar,
+            .records-filters,
+            .records-summary,
+            .record-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .record-head {
+                flex-direction: column;
+            }
         }
-
     </style>
-
 </head>
 
 <body>
-
     <header>
-
         <div class="header-content">
-
             <img
                 src="./assets/images/Juegags_color.png"
                 alt="JuegAgs"
                 class="site-logo">
-
         </div>
-
     </header>
 
     <div class="admin-session-bar">
-
         <span
             id="adminSessionInfo"
             class="admin-session-info">
-
             Comprobando acceso...
-
         </span>
 
         <div class="admin-session-actions">
-
             <a
                 href="./index.html"
-                class="admin-home-link">
-
+                class="ui-button secondary">
                 Volver a JuegAgs
-
             </a>
 
             <button
                 type="button"
-                id="cerrarSesion">
-
+                id="cerrarSesion"
+                class="ui-button danger">
                 Cerrar sesión
-
             </button>
-
         </div>
-
     </div>
 
     <nav aria-label="Secciones de administración">
-
         <a
+            href="#eventos"
             class="nav-link active"
             data-admin-target="eventos">
-
             Eventos
-
         </a>
 
         <a
+            href="#personas"
             class="nav-link"
             data-admin-target="personas">
-
             Personas
-
         </a>
 
         <a
+            href="#registros"
             class="nav-link"
             data-admin-target="registros">
-
             Registros
-
         </a>
-
     </nav>
 
     <main class="container">
-
-        <!-- PANEL DE EVENTOS -->
+        <!-- EVENTOS -->
 
         <section
             id="panel-eventos"
             class="admin-panel active">
 
             <div class="card">
-
                 <h2>Administración de Eventos</h2>
 
                 <p>
@@ -291,7 +407,6 @@
                 </p>
 
                 <div class="admin-toolbar">
-
                     <div
                         class="admin-field"
                         style="margin-bottom: 0;">
@@ -308,20 +423,15 @@
                             <option value="">
                                 Cargando eventos...
                             </option>
-
                         </select>
-
                     </div>
 
                     <button
                         type="button"
-                        class="btn btn-secondary"
+                        class="ui-button"
                         id="nuevoEvento">
-
-                        Nuevo Evento
-
+                        Nuevo evento
                     </button>
-
                 </div>
 
                 <p
@@ -330,7 +440,6 @@
                 </p>
 
                 <div class="admin-check">
-
                     <input
                         type="checkbox"
                         id="activoEvento">
@@ -338,11 +447,9 @@
                     <label for="activoEvento">
                         Evento abierto y visible en la página
                     </label>
-
                 </div>
 
                 <div class="admin-field">
-
                     <label for="tituloEvento">
                         Título
                     </label>
@@ -352,11 +459,9 @@
                         id="tituloEvento"
                         class="search-box"
                         autocomplete="off">
-
                 </div>
 
                 <div class="admin-field">
-
                     <label for="tematicaEvento">
                         Temática
                     </label>
@@ -366,11 +471,9 @@
                         id="tematicaEvento"
                         class="search-box"
                         autocomplete="off">
-
                 </div>
 
                 <div class="admin-field">
-
                     <label for="fechaEvento">
                         Fecha
                     </label>
@@ -381,11 +484,9 @@
                         class="search-box"
                         placeholder="Ej. 18 de diciembre de 2026"
                         autocomplete="off">
-
                 </div>
 
                 <div class="admin-field">
-
                     <label for="horarioEvento">
                         Horario
                     </label>
@@ -396,11 +497,9 @@
                         class="search-box"
                         placeholder="Ej. 17:00 - 23:00"
                         autocomplete="off">
-
                 </div>
 
                 <div class="admin-field">
-
                     <label for="aportacionEvento">
                         Aportación
                     </label>
@@ -411,11 +510,9 @@
                         class="search-box"
                         placeholder="Ej. $50 MXN"
                         autocomplete="off">
-
                 </div>
 
                 <div class="admin-field">
-
                     <label for="cupoEvento">
                         Cupo máximo
                     </label>
@@ -426,11 +523,9 @@
                         class="search-box"
                         min="1"
                         step="1">
-
                 </div>
 
                 <div class="admin-field">
-
                     <label for="urlEvento">
                         URL de registro
                     </label>
@@ -439,13 +534,11 @@
                         type="text"
                         id="urlEvento"
                         class="search-box"
-                        placeholder="TBD o enlace del formulario"
+                        placeholder="./registro.html"
                         autocomplete="off">
-
                 </div>
 
                 <div class="admin-field">
-
                     <label for="descripcionEvento">
                         Descripción
                     </label>
@@ -454,30 +547,23 @@
                         id="descripcionEvento"
                         class="search-box"
                         rows="5"></textarea>
-
                 </div>
 
                 <div class="admin-actions">
-
                     <button
                         type="button"
-                        class="btn"
+                        class="ui-button"
                         id="guardarEvento">
-
-                        Guardar Evento
-
+                        Guardar evento
                     </button>
 
                     <button
                         type="button"
-                        class="btn btn-muted"
+                        class="ui-button secondary"
                         id="cancelarNuevo"
                         hidden>
-
                         Cancelar nuevo
-
                     </button>
-
                 </div>
 
                 <p
@@ -485,53 +571,135 @@
                     class="admin-message"
                     aria-live="polite">
                 </p>
-
             </div>
-
         </section>
 
-        <!-- PANEL DE PERSONAS -->
+        <!-- PERSONAS -->
 
         <section
             id="panel-personas"
             class="admin-panel">
 
             <div class="card admin-placeholder">
-
                 <h2>Personas</h2>
 
                 <p>
-                    La administración de personas se habilitará
-                    cuando terminemos sus políticas de seguridad.
+                    Las personas registradas pueden consultarse
+                    desde la pestaña Registros.
                 </p>
-
             </div>
-
         </section>
 
-        <!-- PANEL DE REGISTROS -->
+        <!-- REGISTROS -->
 
         <section
             id="panel-registros"
             class="admin-panel">
 
-            <div class="card admin-placeholder">
-
-                <h2>Registros</h2>
+            <div class="card">
+                <h2>Registros a eventos</h2>
 
                 <p>
-                    La consulta de inscripciones y asistentes
-                    se habilitará en una siguiente versión.
+                    Consulta las inscripciones y abre cada comprobante
+                    cuando sea necesario.
                 </p>
 
+                <div class="records-filters">
+                    <div
+                        class="admin-field"
+                        style="margin-bottom: 0;">
+
+                        <label for="filtroEventoRegistros">
+                            Evento
+                        </label>
+
+                        <select
+                            id="filtroEventoRegistros"
+                            class="search-box"
+                            style="margin-bottom: 0;">
+
+                            <option value="">
+                                Todos los eventos
+                            </option>
+                        </select>
+                    </div>
+
+                    <div
+                        class="admin-field"
+                        style="margin-bottom: 0;">
+
+                        <label for="buscarRegistros">
+                            Buscar persona
+                        </label>
+
+                        <input
+                            type="search"
+                            id="buscarRegistros"
+                            class="search-box"
+                            placeholder="Nombre, apellido, correo o teléfono"
+                            autocomplete="off"
+                            style="margin-bottom: 0;">
+                    </div>
+
+                    <button
+                        type="button"
+                        id="recargarRegistros"
+                        class="ui-button">
+                        Actualizar
+                    </button>
+                </div>
+
+                <div class="records-summary">
+                    <div class="summary-card">
+                        <strong id="resumenPersonas">
+                            0
+                        </strong>
+
+                        <span>
+                            Personas inscritas
+                        </span>
+                    </div>
+
+                    <div class="summary-card">
+                        <strong id="resumenNinos">
+                            0
+                        </strong>
+
+                        <span>
+                            Niños acompañantes
+                        </span>
+                    </div>
+
+                    <div class="summary-card">
+                        <strong id="resumenPrimeraVez">
+                            0
+                        </strong>
+
+                        <span>
+                            Primera vez
+                        </span>
+                    </div>
+                </div>
+
+                <div
+                    id="listaRegistros"
+                    class="records-list">
+
+                    <div class="records-loading">
+                        Abre esta pestaña para cargar los registros.
+                    </div>
+                </div>
+
+                <p
+                    id="mensajeRegistros"
+                    class="admin-message"
+                    aria-live="polite">
+                </p>
             </div>
-
         </section>
-
     </main>
 
     <script>
-
         const supabaseUrl =
             'https://jodnxiieuhtonqarphmp.supabase.co';
 
@@ -548,127 +716,130 @@
         let eventoActualId = null;
         let creandoEvento = false;
         let administradorActual = null;
+        let registrosCompletos = [];
+        let registrosCargados = false;
 
         const campos = {
-
             selector:
-                document.getElementById(
-                    'selectorEventos'
-                ),
+                document.getElementById('selectorEventos'),
 
             activo:
-                document.getElementById(
-                    'activoEvento'
-                ),
+                document.getElementById('activoEvento'),
 
             titulo:
-                document.getElementById(
-                    'tituloEvento'
-                ),
+                document.getElementById('tituloEvento'),
 
             tematica:
-                document.getElementById(
-                    'tematicaEvento'
-                ),
+                document.getElementById('tematicaEvento'),
 
             fecha:
-                document.getElementById(
-                    'fechaEvento'
-                ),
+                document.getElementById('fechaEvento'),
 
             horario:
-                document.getElementById(
-                    'horarioEvento'
-                ),
+                document.getElementById('horarioEvento'),
 
             aportacion:
-                document.getElementById(
-                    'aportacionEvento'
-                ),
+                document.getElementById('aportacionEvento'),
 
             cupo:
-                document.getElementById(
-                    'cupoEvento'
-                ),
+                document.getElementById('cupoEvento'),
 
             registro:
-                document.getElementById(
-                    'urlEvento'
-                ),
+                document.getElementById('urlEvento'),
 
             descripcion:
-                document.getElementById(
-                    'descripcionEvento'
-                ),
+                document.getElementById('descripcionEvento'),
 
             mensaje:
-                document.getElementById(
-                    'mensaje'
-                ),
+                document.getElementById('mensaje'),
 
             estado:
-                document.getElementById(
-                    'estadoEdicion'
-                ),
+                document.getElementById('estadoEdicion'),
 
             guardar:
-                document.getElementById(
-                    'guardarEvento'
-                ),
+                document.getElementById('guardarEvento'),
 
             cancelar:
-                document.getElementById(
-                    'cancelarNuevo'
-                ),
+                document.getElementById('cancelarNuevo'),
 
             sesion:
-                document.getElementById(
-                    'adminSessionInfo'
-                )
-
+                document.getElementById('adminSessionInfo')
         };
 
         function obtenerUrlLogin() {
-
             return new URL(
                 './admin-login.html',
                 window.location.href
             ).href;
-
         }
 
         function mostrarPagina() {
-
             document.body.classList.add(
                 'auth-ready'
             );
-
         }
 
         function mostrarMensaje(
             texto,
             tipo = 'info'
         ) {
-
             campos.mensaje.textContent =
                 texto;
 
             campos.mensaje.className =
                 `admin-message ${tipo}`;
+        }
 
+        function mostrarMensajeRegistros(
+            texto,
+            tipo = 'info'
+        ) {
+            const mensaje =
+                document.getElementById(
+                    'mensajeRegistros'
+                );
+
+            mensaje.textContent =
+                texto;
+
+            mensaje.className =
+                `admin-message ${tipo}`;
         }
 
         function limpiarMensaje() {
-
             mostrarMensaje(
                 '',
                 'info'
             );
+        }
 
+        function escapar(valor) {
+            return String(valor ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        function obtenerNombreCompleto(persona) {
+            const nombre =
+                String(
+                    persona?.nombre || ''
+                ).trim();
+
+            const apellido =
+                String(
+                    persona?.apellido || ''
+                ).trim();
+
+            return [nombre, apellido]
+                .filter(Boolean)
+                .join(' ') ||
+                'Persona sin nombre';
         }
 
         async function validarAcceso() {
-
             const {
                 data: sessionData,
                 error: sessionError
@@ -680,13 +851,11 @@
                 sessionError ||
                 !sessionData.session
             ) {
-
                 window.location.replace(
                     obtenerUrlLogin()
                 );
 
                 return false;
-
             }
 
             const user =
@@ -696,30 +865,24 @@
                 data: administrador,
                 error: adminError
             } = await supabaseClient
-
                 .from('administradores')
-
                 .select(
                     'id, user_id, correo, nombre, rol, activo'
                 )
-
                 .eq(
                     'user_id',
                     user.id
                 )
-
                 .eq(
                     'activo',
                     true
                 )
-
                 .maybeSingle();
 
             if (
                 adminError ||
                 !administrador
             ) {
-
                 console.error(
                     adminError
                 );
@@ -733,7 +896,6 @@
                 );
 
                 return false;
-
             }
 
             administradorActual =
@@ -745,21 +907,17 @@
             mostrarPagina();
 
             return true;
-
         }
 
         function cambiarPanel(nombre) {
-
             document
                 .querySelectorAll(
                     '.admin-panel'
                 )
                 .forEach(function (panel) {
-
                     panel.classList.remove(
                         'active'
                     );
-
                 });
 
             document
@@ -767,33 +925,42 @@
                     'nav .nav-link'
                 )
                 .forEach(function (enlace) {
-
                     enlace.classList.remove(
                         'active'
                     );
-
                 });
 
-            document
-                .getElementById(
+            const panel =
+                document.getElementById(
                     `panel-${nombre}`
-                )
-                .classList.add(
-                    'active'
                 );
 
-            document
-                .querySelector(
+            const enlace =
+                document.querySelector(
                     `[data-admin-target="${nombre}"]`
-                )
-                .classList.add(
-                    'active'
                 );
 
+            if (panel) {
+                panel.classList.add(
+                    'active'
+                );
+            }
+
+            if (enlace) {
+                enlace.classList.add(
+                    'active'
+                );
+            }
+
+            if (
+                nombre === 'registros' &&
+                !registrosCargados
+            ) {
+                cargarRegistros();
+            }
         }
 
         function rellenarFormulario(evento) {
-
             eventoActualId =
                 evento.id;
 
@@ -801,9 +968,7 @@
                 false;
 
             campos.activo.checked =
-                Boolean(
-                    evento.activo
-                );
+                Boolean(evento.activo);
 
             campos.titulo.value =
                 evento.titulo || '';
@@ -837,58 +1002,34 @@
                 }`;
 
             campos.guardar.textContent =
-                'Guardar Evento';
+                'Guardar evento';
 
             campos.cancelar.hidden =
                 true;
 
             limpiarMensaje();
-
         }
 
         function prepararEventoNuevo() {
+            eventoActualId = null;
+            creandoEvento = true;
 
-            eventoActualId =
-                null;
-
-            creandoEvento =
-                true;
-
-            campos.selector.value =
-                '';
-
-            campos.activo.checked =
-                false;
-
-            campos.titulo.value =
-                '';
-
-            campos.tematica.value =
-                '';
-
-            campos.fecha.value =
-                '';
-
-            campos.horario.value =
-                '';
-
-            campos.aportacion.value =
-                '';
-
-            campos.cupo.value =
-                '';
-
-            campos.registro.value =
-                'TBD';
-
-            campos.descripcion.value =
-                '';
+            campos.selector.value = '';
+            campos.activo.checked = false;
+            campos.titulo.value = '';
+            campos.tematica.value = '';
+            campos.fecha.value = '';
+            campos.horario.value = '';
+            campos.aportacion.value = '';
+            campos.cupo.value = '';
+            campos.registro.value = './registro.html';
+            campos.descripcion.value = '';
 
             campos.estado.textContent =
                 'Creando un evento nuevo';
 
             campos.guardar.textContent =
-                'Crear Evento';
+                'Crear evento';
 
             campos.cancelar.hidden =
                 false;
@@ -896,23 +1037,16 @@
             limpiarMensaje();
 
             campos.titulo.focus();
-
         }
 
         function obtenerPayload() {
-
             const titulo =
-                campos.titulo
-                    .value
-                    .trim();
+                campos.titulo.value.trim();
 
             const cupoTexto =
-                campos.cupo
-                    .value
-                    .trim();
+                campos.cupo.value.trim();
 
             if (!titulo) {
-
                 mostrarMensaje(
                     'Escribe el título del evento.',
                     'error'
@@ -921,27 +1055,28 @@
                 campos.titulo.focus();
 
                 return null;
-
             }
 
             if (
                 cupoTexto &&
-                Number(cupoTexto) < 1
+                (
+                    !Number.isInteger(
+                        Number(cupoTexto)
+                    ) ||
+                    Number(cupoTexto) < 1
+                )
             ) {
-
                 mostrarMensaje(
-                    'El cupo máximo debe ser mayor que cero.',
+                    'El cupo debe ser un número entero mayor que cero.',
                     'error'
                 );
 
                 campos.cupo.focus();
 
                 return null;
-
             }
 
             return {
-
                 activo:
                     campos.activo.checked,
 
@@ -949,48 +1084,33 @@
                     titulo,
 
                 tematica:
-                    campos.tematica
-                        .value
-                        .trim(),
+                    campos.tematica.value.trim(),
 
                 fecha:
-                    campos.fecha
-                        .value
-                        .trim(),
+                    campos.fecha.value.trim(),
 
                 horario:
-                    campos.horario
-                        .value
-                        .trim(),
+                    campos.horario.value.trim(),
 
                 aportacion:
-                    campos.aportacion
-                        .value
-                        .trim(),
+                    campos.aportacion.value.trim(),
 
                 descripcion:
-                    campos.descripcion
-                        .value
-                        .trim(),
+                    campos.descripcion.value.trim(),
 
                 registro:
-                    campos.registro
-                        .value
-                        .trim(),
+                    campos.registro.value.trim(),
 
                 cupo_maximo:
                     cupoTexto
                         ? Number(cupoTexto)
                         : null
-
             };
-
         }
 
         async function cargarEventos(
             idPreferido = null
         ) {
-
             mostrarMensaje(
                 'Cargando eventos...',
                 'info'
@@ -1000,11 +1120,8 @@
                 data,
                 error
             } = await supabaseClient
-
                 .from('eventos')
-
                 .select('*')
-
                 .order(
                     'id',
                     {
@@ -1013,7 +1130,6 @@
                 );
 
             if (error) {
-
                 console.error(error);
 
                 mostrarMensaje(
@@ -1022,7 +1138,6 @@
                 );
 
                 return;
-
             }
 
             eventosDisponibles =
@@ -1031,17 +1146,13 @@
             campos.selector.innerHTML =
                 '';
 
-            if (
-                !eventosDisponibles.length
-            ) {
-
+            if (!eventosDisponibles.length) {
                 const option =
                     document.createElement(
                         'option'
                     );
 
-                option.value =
-                    '';
+                option.value = '';
 
                 option.textContent =
                     'No hay eventos creados';
@@ -1053,93 +1164,70 @@
                 prepararEventoNuevo();
 
                 return;
-
             }
 
             eventosDisponibles.forEach(
                 function (evento) {
-
                     const option =
                         document.createElement(
                             'option'
                         );
 
                     option.value =
-                        String(
-                            evento.id
-                        );
+                        String(evento.id);
 
                     option.textContent =
-                        evento.activo
-                            ? `${evento.titulo} (activo)`
-                            : `${evento.titulo} (cerrado)`;
+                        `${evento.titulo} (${
+                            evento.activo
+                                ? 'activo'
+                                : 'cerrado'
+                        })`;
 
                     campos.selector.appendChild(
                         option
                     );
-
                 }
             );
 
             let seleccionado =
                 null;
 
-            if (
-                idPreferido !== null
-            ) {
-
+            if (idPreferido !== null) {
                 seleccionado =
                     eventosDisponibles.find(
                         function (evento) {
-
                             return (
-                                String(
-                                    evento.id
-                                ) ===
-                                String(
-                                    idPreferido
-                                )
+                                String(evento.id) ===
+                                String(idPreferido)
                             );
-
                         }
                     );
-
             }
 
             if (!seleccionado) {
-
                 seleccionado =
                     eventosDisponibles.find(
                         function (evento) {
-
                             return evento.activo;
-
                         }
                     ) ||
                     eventosDisponibles[0];
-
             }
 
             campos.selector.value =
-                String(
-                    seleccionado.id
-                );
+                String(seleccionado.id);
 
             rellenarFormulario(
                 seleccionado
             );
-
         }
 
         async function guardarEvento() {
-
             const payload =
                 obtenerPayload();
 
             if (!payload) {
-
                 return;
-
             }
 
             campos.guardar.disabled =
@@ -1152,59 +1240,51 @@
                 'info'
             );
 
-            let data;
-            let error;
+            try {
+                let resultado;
 
-            if (creandoEvento) {
+                if (creandoEvento) {
+                    resultado =
+                        await supabaseClient
+                            .from('eventos')
+                            .insert(payload)
+                            .select()
+                            .single();
+                } else {
+                    resultado =
+                        await supabaseClient
+                            .from('eventos')
+                            .update(payload)
+                            .eq(
+                                'id',
+                                eventoActualId
+                            )
+                            .select()
+                            .single();
+                }
 
-                const resultado =
-                    await supabaseClient
+                if (resultado.error) {
+                    throw resultado.error;
+                }
 
-                        .from('eventos')
+                const eraNuevo =
+                    creandoEvento;
 
-                        .insert(payload)
+                await cargarEventos(
+                    resultado.data.id
+                );
 
-                        .select()
+                mostrarMensaje(
+                    eraNuevo
+                        ? 'Evento creado correctamente.'
+                        : 'Evento actualizado correctamente.',
+                    'success'
+                );
 
-                        .single();
+                registrosCargados =
+                    false;
 
-                data =
-                    resultado.data;
-
-                error =
-                    resultado.error;
-
-            } else {
-
-                const resultado =
-                    await supabaseClient
-
-                        .from('eventos')
-
-                        .update(payload)
-
-                        .eq(
-                            'id',
-                            eventoActualId
-                        )
-
-                        .select()
-
-                        .single();
-
-                data =
-                    resultado.data;
-
-                error =
-                    resultado.error;
-
-            }
-
-            campos.guardar.disabled =
-                false;
-
-            if (error) {
-
+            } catch (error) {
                 console.error(error);
 
                 mostrarMensaje(
@@ -1212,27 +1292,634 @@
                     'error'
                 );
 
-                return;
+            } finally {
+                campos.guardar.disabled =
+                    false;
+            }
+        }
 
+        function formatoFecha(valor) {
+            if (!valor) {
+                return '—';
             }
 
-            const eraNuevo =
-                creandoEvento;
+            const fecha =
+                new Date(valor);
 
-            const idGuardado =
-                data.id;
+            if (
+                Number.isNaN(
+                    fecha.getTime()
+                )
+            ) {
+                return String(valor);
+            }
 
-            await cargarEventos(
-                idGuardado
+            return fecha.toLocaleString(
+                'es-MX',
+                {
+                    dateStyle: 'medium',
+                    timeStyle: 'short'
+                }
+            );
+        }
+
+        async function cargarRegistros() {
+            const botonActualizar =
+                document.getElementById(
+                    'recargarRegistros'
+                );
+
+            const contenedor =
+                document.getElementById(
+                    'listaRegistros'
+                );
+
+            botonActualizar.disabled =
+                true;
+
+            mostrarMensajeRegistros(
+                'Cargando registros...',
+                'info'
             );
 
-            mostrarMensaje(
-                eraNuevo
-                    ? 'Evento creado correctamente.'
-                    : 'Evento actualizado correctamente.',
-                'success'
-            );
+            contenedor.innerHTML = `
+                <div class="records-loading">
+                    Consultando inscripciones...
+                </div>
+            `;
 
+            try {
+                const [
+                    resultadoRegistros,
+                    resultadoPersonas,
+                    resultadoEventos
+                ] = await Promise.all([
+                    supabaseClient
+                        .from('registros_eventos')
+                        .select('*')
+                        .order(
+                            'creado_en',
+                            {
+                                ascending: false
+                            }
+                        ),
+
+                    supabaseClient
+                        .from('personas')
+                        .select(
+                            'id, nombre, apellido, correo, telefono, user_id'
+                        ),
+
+                    supabaseClient
+                        .from('eventos')
+                        .select(
+                            'id, titulo, fecha, activo'
+                        )
+                        .order(
+                            'id',
+                            {
+                                ascending: true
+                            }
+                        )
+                ]);
+
+                const error =
+                    resultadoRegistros.error ||
+                    resultadoPersonas.error ||
+                    resultadoEventos.error;
+
+                if (error) {
+                    throw error;
+                }
+
+                const personasPorId =
+                    new Map(
+                        (
+                            resultadoPersonas.data ||
+                            []
+                        ).map(function (persona) {
+                            return [
+                                String(persona.id),
+                                persona
+                            ];
+                        })
+                    );
+
+                const eventosPorId =
+                    new Map(
+                        (
+                            resultadoEventos.data ||
+                            []
+                        ).map(function (evento) {
+                            return [
+                                String(evento.id),
+                                evento
+                            ];
+                        })
+                    );
+
+                registrosCompletos =
+                    (
+                        resultadoRegistros.data ||
+                        []
+                    ).map(function (registro) {
+                        return {
+                            ...registro,
+
+                            persona:
+                                personasPorId.get(
+                                    String(
+                                        registro.persona_id
+                                    )
+                                ) || {},
+
+                            evento:
+                                eventosPorId.get(
+                                    String(
+                                        registro.evento_id
+                                    )
+                                ) || {}
+                        };
+                    });
+
+                const filtro =
+                    document.getElementById(
+                        'filtroEventoRegistros'
+                    );
+
+                const valorActual =
+                    filtro.value;
+
+                filtro.innerHTML =
+                    '<option value="">Todos los eventos</option>';
+
+                (
+                    resultadoEventos.data ||
+                    []
+                ).forEach(function (evento) {
+                    const option =
+                        document.createElement(
+                            'option'
+                        );
+
+                    option.value =
+                        String(evento.id);
+
+                    option.textContent =
+                        `${evento.titulo} (${
+                            evento.activo
+                                ? 'activo'
+                                : 'cerrado'
+                        })`;
+
+                    filtro.appendChild(
+                        option
+                    );
+                });
+
+                filtro.value =
+                    valorActual;
+
+                registrosCargados =
+                    true;
+
+                renderRegistros();
+
+                mostrarMensajeRegistros(
+                    '',
+                    'info'
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                mostrarMensajeRegistros(
+                    `No se pudieron cargar los registros: ${error.message}`,
+                    'error'
+                );
+
+                contenedor.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No fue posible cargar los registros</h3>
+
+                        <p>
+                            Revisa las políticas RLS y vuelve a intentarlo.
+                        </p>
+                    </div>
+                `;
+
+            } finally {
+                botonActualizar.disabled =
+                    false;
+            }
+        }
+
+        function renderRegistros() {
+            const eventoSeleccionado =
+                document
+                    .getElementById(
+                        'filtroEventoRegistros'
+                    )
+                    .value;
+
+            const busqueda =
+                document
+                    .getElementById(
+                        'buscarRegistros'
+                    )
+                    .value
+                    .trim()
+                    .toLowerCase();
+
+            const registrosFiltrados =
+                registrosCompletos.filter(
+                    function (registro) {
+                        const coincideEvento =
+                            !eventoSeleccionado ||
+                            String(
+                                registro.evento_id
+                            ) ===
+                            String(
+                                eventoSeleccionado
+                            );
+
+                        const nombreCompleto =
+                            obtenerNombreCompleto(
+                                registro.persona
+                            );
+
+                        const valoresBusqueda = [
+                            registro.persona.nombre,
+                            registro.persona.apellido,
+                            nombreCompleto,
+                            registro.persona.correo,
+                            registro.persona.telefono,
+                            registro.evento.titulo
+                        ];
+
+                        const coincideBusqueda =
+                            !busqueda ||
+                            valoresBusqueda.some(
+                                function (valor) {
+                                    return String(
+                                        valor || ''
+                                    )
+                                        .toLowerCase()
+                                        .includes(
+                                            busqueda
+                                        );
+                                }
+                            );
+
+                        return (
+                            coincideEvento &&
+                            coincideBusqueda
+                        );
+                    }
+                );
+
+            const personasUnicas =
+                new Set(
+                    registrosFiltrados.map(
+                        function (registro) {
+                            return String(
+                                registro.persona_id
+                            );
+                        }
+                    )
+                );
+
+            document
+                .getElementById(
+                    'resumenPersonas'
+                )
+                .textContent =
+                personasUnicas.size;
+
+            document
+                .getElementById(
+                    'resumenNinos'
+                )
+                .textContent =
+                registrosFiltrados.reduce(
+                    function (
+                        total,
+                        registro
+                    ) {
+                        const cantidad =
+                            Number(
+                                registro.ninos ||
+                                0
+                            );
+
+                        return (
+                            total +
+                            (
+                                Number.isFinite(cantidad)
+                                    ? cantidad
+                                    : 0
+                            )
+                        );
+                    },
+                    0
+                );
+
+            document
+                .getElementById(
+                    'resumenPrimeraVez'
+                )
+                .textContent =
+                registrosFiltrados.filter(
+                    function (registro) {
+                        return Boolean(
+                            registro.primera_vez
+                        );
+                    }
+                ).length;
+
+            const contenedor =
+                document.getElementById(
+                    'listaRegistros'
+                );
+
+            if (!registrosFiltrados.length) {
+                contenedor.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No hay coincidencias</h3>
+
+                        <p>
+                            Prueba otro evento o término de búsqueda.
+                        </p>
+                    </div>
+                `;
+
+                return;
+            }
+
+            contenedor.innerHTML =
+                registrosFiltrados.map(
+                    function (registro) {
+                        const nombreCompleto =
+                            obtenerNombreCompleto(
+                                registro.persona
+                            );
+
+                        const correo =
+                            registro.persona.correo ||
+                            '—';
+
+                        const telefono =
+                            registro.persona.telefono ||
+                            '—';
+
+                        const evento =
+                            registro.evento.titulo ||
+                            'Evento no identificado';
+
+                        const tieneComprobante =
+                            Boolean(
+                                registro.comprobante_url
+                            );
+
+                        return `
+                            <article class="record-card">
+                                <div class="record-head">
+                                    <div>
+                                        <h3>
+                                            ${escapar(nombreCompleto)}
+                                        </h3>
+
+                                        <span class="record-event-name">
+                                            ${escapar(evento)}
+                                        </span>
+                                    </div>
+
+                                    ${
+                                        registro.primera_vez
+                                            ? `
+                                                <span class="record-badge">
+                                                    Primera vez
+                                                </span>
+                                            `
+                                            : ''
+                                    }
+                                </div>
+
+                                <div class="record-grid">
+                                    <p>
+                                        <strong>Nombre:</strong>
+                                        ${escapar(
+                                            registro.persona.nombre ||
+                                            '—'
+                                        )}
+                                    </p>
+
+                                    <p>
+                                        <strong>Apellido:</strong>
+                                        ${escapar(
+                                            registro.persona.apellido ||
+                                            '—'
+                                        )}
+                                    </p>
+
+                                    <p>
+                                        <strong>Correo:</strong>
+                                        ${escapar(correo)}
+                                    </p>
+
+                                    <p>
+                                        <strong>Teléfono:</strong>
+                                        ${escapar(telefono)}
+                                    </p>
+
+                                    <p>
+                                        <strong>Niños acompañantes:</strong>
+                                        ${escapar(
+                                            registro.ninos ?? 0
+                                        )}
+                                    </p>
+
+                                    <p>
+                                        <strong>Fecha de registro:</strong>
+                                        ${escapar(
+                                            formatoFecha(
+                                                registro.creado_en
+                                            )
+                                        )}
+                                    </p>
+                                </div>
+
+                                <div class="admin-actions">
+                                    ${
+                                        tieneComprobante
+                                            ? `
+                                                <button
+                                                    type="button"
+                                                    class="ui-button small comprobante-btn"
+                                                    data-ruta="${escapar(
+                                                        registro.comprobante_url
+                                                    )}">
+
+                                                    Ver comprobante
+                                                </button>
+                                            `
+                                            : `
+                                                <span>
+                                                    Sin comprobante
+                                                </span>
+                                            `
+                                    }
+                                </div>
+                            </article>
+                        `;
+                    }
+                ).join('');
+
+            document
+                .querySelectorAll(
+                    '.comprobante-btn'
+                )
+                .forEach(function (boton) {
+                    boton.addEventListener(
+                        'click',
+                        function () {
+                            abrirComprobante(
+                                boton.dataset.ruta,
+                                boton
+                            );
+                        }
+                    );
+                });
+        }
+
+        async function abrirComprobante(
+            ruta,
+            boton
+        ) {
+            if (!ruta) {
+                mostrarMensajeRegistros(
+                    'No se encontró la ruta del comprobante.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const textoOriginal =
+                boton.textContent;
+
+            const nuevaVentana =
+                window.open(
+                    '',
+                    '_blank'
+                );
+
+            boton.disabled =
+                true;
+
+            boton.textContent =
+                'Abriendo...';
+
+            try {
+                const {
+                    data,
+                    error
+                } = await supabaseClient
+                    .storage
+                    .from(
+                        'comprobantes-eventos'
+                    )
+                    .createSignedUrl(
+                        ruta,
+                        300
+                    );
+
+                if (
+                    error ||
+                    !data ||
+                    !data.signedUrl
+                ) {
+                    throw (
+                        error ||
+                        new Error(
+                            'No se recibió una URL válida.'
+                        )
+                    );
+                }
+
+                if (nuevaVentana) {
+                    nuevaVentana.opener =
+                        null;
+
+                    nuevaVentana.location.href =
+                        data.signedUrl;
+                } else {
+                    throw new Error(
+                        'El navegador bloqueó la nueva pestaña.'
+                    );
+                }
+
+                mostrarMensajeRegistros(
+                    '',
+                    'info'
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                if (nuevaVentana) {
+                    nuevaVentana.close();
+                }
+
+                mostrarMensajeRegistros(
+                    `No se pudo abrir el comprobante: ${error.message}`,
+                    'error'
+                );
+
+            } finally {
+                boton.disabled =
+                    false;
+
+                boton.textContent =
+                    textoOriginal;
+            }
+        }
+
+        async function cerrarSesion() {
+            const boton =
+                document.getElementById(
+                    'cerrarSesion'
+                );
+
+            boton.disabled =
+                true;
+
+            try {
+                const {
+                    error
+                } = await supabaseClient
+                    .auth
+                    .signOut();
+
+                if (error) {
+                    throw error;
+                }
+
+                window.location.replace(
+                    obtenerUrlLogin()
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                boton.disabled =
+                    false;
+
+                mostrarMensaje(
+                    `No se pudo cerrar la sesión: ${error.message}`,
+                    'error'
+                );
+            }
         }
 
         document
@@ -1240,54 +1927,41 @@
                 '[data-admin-target]'
             )
             .forEach(function (enlace) {
-
                 enlace.addEventListener(
                     'click',
-                    function () {
+                    function (event) {
+                        event.preventDefault();
 
                         cambiarPanel(
-                            enlace.dataset
-                                .adminTarget
+                            enlace.dataset.adminTarget
                         );
-
                     }
                 );
-
             });
 
         campos.selector.addEventListener(
             'change',
             function () {
-
                 const evento =
                     eventosDisponibles.find(
                         function (item) {
-
                             return (
-                                String(
-                                    item.id
-                                ) ===
+                                String(item.id) ===
                                 campos.selector.value
                             );
-
                         }
                     );
 
                 if (evento) {
-
                     rellenarFormulario(
                         evento
                     );
-
                 }
-
             }
         );
 
         document
-            .getElementById(
-                'nuevoEvento'
-            )
+            .getElementById('nuevoEvento')
             .addEventListener(
                 'click',
                 prepararEventoNuevo
@@ -1296,11 +1970,9 @@
         campos.cancelar.addEventListener(
             'click',
             function () {
-
                 cargarEventos(
                     eventoActualId
                 );
-
             }
         );
 
@@ -1310,43 +1982,51 @@
         );
 
         document
+            .getElementById('cerrarSesion')
+            .addEventListener(
+                'click',
+                cerrarSesion
+            );
+
+        document
             .getElementById(
-                'cerrarSesion'
+                'filtroEventoRegistros'
+            )
+            .addEventListener(
+                'change',
+                renderRegistros
+            );
+
+        document
+            .getElementById(
+                'buscarRegistros'
+            )
+            .addEventListener(
+                'input',
+                renderRegistros
+            );
+
+        document
+            .getElementById(
+                'recargarRegistros'
             )
             .addEventListener(
                 'click',
-                async function () {
-
-                    await supabaseClient
-                        .auth
-                        .signOut();
-
-                    window.location.replace(
-                        obtenerUrlLogin()
-                    );
-
-                }
+                cargarRegistros
             );
 
         async function iniciarPanel() {
-
             const autorizado =
                 await validarAcceso();
 
             if (!autorizado) {
-
                 return;
-
             }
 
             await cargarEventos();
-
         }
 
         iniciarPanel();
-
     </script>
-
 </body>
-
 </html>

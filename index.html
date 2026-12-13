@@ -2,311 +2,559 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JuegAgs® - Comunidad de Juegos de Mesa en Aguascalientes</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
-    <!-- 1. Cargar jQuery primero -->
-    <script src="https://code.jquery.com/jquery-4.0.0.min.js" integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
+    <title>
+        JuegAgs® - Comunidad de Juegos de Mesa en Aguascalientes
+    </title>
 
-    <!-- 2. Cargar el SDK Oficial de EmailJS ANTES de nuestros scripts -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <!-- Favicon -->
 
-    <!-- 3. Nuestros scripts de la aplicación -->
-    <script src="./app.js"></script>
-    <script src="./registration-modal.js"></script>
-    <script src="./js/email/email-service.js"></script>
-   
-    <!-- Estilos consolidados -->
-    <link rel="stylesheet" href="./style.css">
+    <link
+        rel="icon"
+        type="image/png"
+        sizes="32x32"
+        href="./assets/images/juegags-favicon-32x32.png">
 
-    <!-- Favicon tradicional en formato PNG / ICO -->
-    <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/juegags-favicon-32x32.png">
-    <link rel="icon" type="image/x-icon" href="./assets/images/juegags-favicon.ico">
+    <link
+        rel="icon"
+        type="image/x-icon"
+        href="./assets/images/juegags-favicon.ico">
+
+    <!-- Estilos -->
+
+    <link
+        rel="stylesheet"
+        href="./style.css">
+
+    <!-- Supabase debe cargarse antes de app.js -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- jQuery -->
+
+    <script
+        src="https://code.jquery.com/jquery-4.0.0.min.js"
+        integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao="
+        crossorigin="anonymous">
+    </script>
+
+    <!-- EmailJS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <!-- Scripts del proyecto -->
+
+    <script
+        src="./app.js"
+        defer>
+    </script>
+
+    <script
+        src="./registration-modal.js"
+        defer>
+    </script>
+
+    <script
+        src="./js/email/email-service.js"
+        defer>
+    </script>
 </head>
-<body>
 
-    <!-- Banner y Notificaciones -->
+<body>
+    <!-- ENCABEZADO -->
+
     <header>
         <div class="header-content">
-            <img src="./assets/images/Juegags_color.png" alt="JuegAgs" class="site-logo">
+            <img
+                src="./assets/images/Juegags_color.png"
+                alt="JuegAgs"
+                class="site-logo">
         </div>
     </header>
 
+    <!-- CUMPLEAÑOS -->
+
     <div class="birthday-ticker">
-        🎉 Cumpleañeros del Mes: ¡Muchas felicidades a Silvia y Suzzie de la comunidad! 🎂
+        🎉 Cumpleañeros del Mes:
+        ¡Muchas felicidades a Silvia y Suzzie de la comunidad! 🎂
     </div>
 
-    <!-- Barra de Navegación -->
-    <nav>
-        <a class="nav-link active" data-target="about">Inicio</a>
-        <a class="nav-link" data-target="ludoteca">Ludoteca</a>
-        <a class="nav-link" data-target="eventos">Eventos</a>
-        <a class="nav-link" data-target="qa">Preguntas Frecuentes</a>
+    <!-- NAVEGACIÓN -->
+
+    <nav aria-label="Secciones principales">
+        <a
+            href="#about"
+            class="nav-link active"
+            data-target="about">
+            Inicio
+        </a>
+
+        <a
+            href="#ludoteca"
+            class="nav-link"
+            data-target="ludoteca">
+            Ludoteca
+        </a>
+
+        <a
+            href="#eventos"
+            class="nav-link"
+            data-target="eventos">
+            Eventos
+        </a>
+
+        <a
+            href="#qa"
+            class="nav-link"
+            data-target="qa">
+            Preguntas Frecuentes
+        </a>
     </nav>
 
-    <!-- Contenedor Principal -->
-    <div class="container">
+    <!-- CONTENIDO PRINCIPAL -->
 
-        <!-- SECCIÓN: ABOUT -->
-        <div id="about" class="section-panel active">
+    <main class="container">
+        <!-- INICIO -->
+
+        <section
+            id="about"
+            class="section-panel active">
+
             <div class="card">
                 <h2>Acerca de JuegAgs®</h2>
-                <p>Somos una comunidad de juegos de mesa en Aguascalientes donde nos reunimos para jugar, conocer gente y pasar un buen rato. No importa si nunca has jugado juegos modernos, siempre habrá alguien dispuesto a enseñarte.</p>
-                <p>Nuestra meta es crear un entorno divertido, incluyente y de sana convivencia. No importa si vienes solo o acompañado, ¡siempre encontrarás una mesa lista para ti!</p>
-            </div>
-        </div>
 
-        <!-- SECCIÓN: LUDOTECA -->
-        <div id="ludoteca" class="section-panel">
+                <p>
+                    Somos una comunidad de juegos de mesa en
+                    Aguascalientes donde nos reunimos para jugar,
+                    conocer gente y pasar un buen rato.
+                    No importa si nunca has jugado juegos modernos,
+                    siempre habrá alguien dispuesto a enseñarte.
+                </p>
+
+                <p>
+                    Nuestra meta es crear un entorno divertido,
+                    incluyente y de sana convivencia.
+                    No importa si vienes solo o acompañado,
+                    ¡siempre encontrarás una mesa lista para ti!
+                </p>
+            </div>
+        </section>
+
+        <!-- LUDOTECA -->
+
+        <section
+            id="ludoteca"
+            class="section-panel">
+
             <div class="card">
                 <h2>Ludoteca Comunitaria</h2>
+
                 <p id="gamesCount"></p>
-                <p>Explora los juegos disponibles en el grupo aportados por nuestros miembros. Puedes buscar por nombre o mecánica.</p>
-                <input type="text" id="searchGame" class="search-box" placeholder="Buscar juego por nombre o mecánica...">
-                
-                <div class="grid-ludoteca" id="ludotecaContainer">
+
+                <p>
+                    Explora los juegos disponibles en el grupo
+                    aportados por nuestros miembros.
+                    Puedes buscar por nombre o mecánica.
+                </p>
+
+                <input
+                    type="search"
+                    id="searchGame"
+                    class="search-box"
+                    placeholder="Buscar juego por nombre o mecánica..."
+                    autocomplete="off">
+
+                <div
+                    id="ludotecaContainer"
+                    class="grid-ludoteca">
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- SECCIÓN: EVENTOS -->
-        <div id="eventos" class="section-panel">
+        <!-- EVENTOS -->
+
+        <section
+            id="eventos"
+            class="section-panel">
+
             <div class="card">
                 <h2>Próximas Reuniones y Eventos</h2>
-                <p>Todas nuestras reuniones requieren registro previo (cupo limitado). Aportación: <strong>$50 por persona</strong>.</p>
+
+                <p>
+                    Todas nuestras reuniones requieren registro previo
+                    y cuentan con cupo limitado.
+                </p>
 
                 <div id="eventosContainer">
+                    <div class="empty-state">
+                        <p>Cargando eventos disponibles...</p>
                     </div>
+                </div>
             </div>
-        </div>
+        </section>
 
-        <!-- SECCIÓN: Q/A OFICIAL -->
-        <div id="qa" class="section-panel">
+        <!-- PREGUNTAS FRECUENTES -->
+
+        <section
+            id="qa"
+            class="section-panel">
+
             <div class="card">
-                <h2>Preguntas Frecuentes (Q&A)</h2>
-                <p>Consulta toda la información sobre la dinámica de nuestras reuniones en Aguascalientes.</p>
-                
-                <div class="qa-item">
-                    <div class="qa-question">🎲 ¿Qué es JuegAgs®?</div>
-                    <div class="qa-answer">Somos una comunidad de juegos de mesa en Aguascalientes donde nos reunimos para jugar, conocer gente y pasar un buen rato.
+                <h2>Preguntas Frecuentes (Q&amp;A)</h2>
 
-No importa si nunca has jugado juegos modernos, siempre habrá alguien dispuesto a enseñarte.</div>
+                <p>
+                    Consulta toda la información sobre la dinámica
+                    de nuestras reuniones en Aguascalientes.
+                </p>
+
+                <div class="qa-item">
+                    <button
+                        type="button"
+                        class="qa-question">
+                        🎲 ¿Qué es JuegAgs®?
+                    </button>
+
+                    <div class="qa-answer">
+                        Somos una comunidad de juegos de mesa en
+                        Aguascalientes donde nos reunimos para jugar,
+                        conocer gente y pasar un buen rato.
+                        No importa si nunca has jugado juegos modernos,
+                        siempre habrá alguien dispuesto a enseñarte.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">🤔 ¿Necesito saber jugar?</div>
-                    <div class="qa-answer">¡No!
+                    <button
+                        type="button"
+                        class="qa-question">
+                        🤔 ¿Necesito saber jugar?
+                    </button>
 
-Contamos con Maestros de Reglas, quienes explican los juegos antes de comenzar y resuelven dudas durante la partida.</div>
+                    <div class="qa-answer">
+                        ¡No! Contamos con Maestros de Reglas,
+                        quienes explican los juegos antes de comenzar
+                        y resuelven dudas durante la partida.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">🎲 ¿Qué tipo de juegos se juegan?</div>
-                    <div class="qa-answer">En cada reunión elegimos una temática distinta.
+                    <button
+                        type="button"
+                        class="qa-question">
+                        🎲 ¿Qué tipo de juegos se juegan?
+                    </button>
 
-Podrás encontrar juegos familiares, de estrategia, cooperativos, de fiesta, deducción, cartas y mucho más.</div>
+                    <div class="qa-answer">
+                        En cada reunión elegimos una temática distinta.
+                        Podrás encontrar juegos familiares, de estrategia,
+                        cooperativos, de fiesta, deducción, cartas
+                        y mucho más.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">👥 ¿Puedo ir solo?</div>
-                    <div class="qa-answer">¡Claro!
+                    <button
+                        type="button"
+                        class="qa-question">
+                        👥 ¿Puedo ir solo?
+                    </button>
 
-Muchísimas personas llegaron solas por primera vez.
-
-Nos encanta integrar a los nuevos para que siempre encuentren una mesa donde jugar.</div>
+                    <div class="qa-answer">
+                        ¡Claro! Muchísimas personas llegaron solas
+                        por primera vez. Nos encanta integrar a quienes
+                        asisten por primera vez para que siempre
+                        encuentren una mesa donde jugar.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">👶 ¿Pueden asistir niños?</div>
-                    <div class="qa-answer">Sí.
+                    <button
+                        type="button"
+                        class="qa-question">
+                        👶 ¿Pueden asistir niños?
+                    </button>
 
-Todos los asistentes realizan la misma aportación.
-
-Los menores de 13 años tendrán una selección de juegos infantiles y, a partir de los 13 años, podrán integrarse libremente a las mesas del evento.</div>
+                    <div class="qa-answer">
+                        Sí. Todos los asistentes realizan la misma
+                        aportación. Los menores de 13 años tendrán
+                        una selección de juegos infantiles y, a partir
+                        de los 13 años, podrán integrarse libremente
+                        a las mesas del evento.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">⏰ ¿Cuánto duran las reuniones?</div>
-                    <div class="qa-answer">Generalmente de 7:00 p.m. a 11:00 p.m.
+                    <button
+                        type="button"
+                        class="qa-question">
+                        ⏰ ¿Cuánto duran las reuniones?
+                    </button>
 
-Puedes llegar un poco después o retirarte antes si lo necesitas.</div>
+                    <div class="qa-answer">
+                        Generalmente, de 19:00 a 23:00.
+                        Puedes llegar un poco después o retirarte
+                        antes si lo necesitas.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">💰 ¿Cuánto cuesta asistir?</div>
-                    <div class="qa-answer">La aportación es de $50 por persona, por reunión.</div>
+                    <button
+                        type="button"
+                        class="qa-question">
+                        💰 ¿Cuánto cuesta asistir?
+                    </button>
+
+                    <div class="qa-answer">
+                        La aportación correspondiente aparece
+                        en la información de cada evento.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">💳 ¿Cómo pago?</div>
-                    <div class="qa-answer">El pago se realiza antes del evento y durante el registro se solicita el comprobante.</div>
+                    <button
+                        type="button"
+                        class="qa-question">
+                        💳 ¿Cómo pago?
+                    </button>
+
+                    <div class="qa-answer">
+                        El pago se realiza antes del evento.
+                        Durante la inscripción se solicita
+                        el comprobante correspondiente.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">📝 ¿Necesito registrarme?</div>
-                    <div class="qa-answer">Sí.
+                    <button
+                        type="button"
+                        class="qa-question">
+                        📝 ¿Necesito registrarme?
+                    </button>
 
-Todas nuestras reuniones requieren registro previo, ya que contamos con cupo limitado y organizamos las mesas con anticipación.</div>
+                    <div class="qa-answer">
+                        Sí. Todas nuestras reuniones requieren
+                        registro previo, ya que contamos con cupo
+                        limitado y organizamos las mesas
+                        con anticipación.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">🪑 ¿Cómo funcionan las mesas?</div>
-                    <div class="qa-answer">Al llegar te asignaremos una mesa según la logística del evento.
+                    <button
+                        type="button"
+                        class="qa-question">
+                        🪑 ¿Cómo funcionan las mesas?
+                    </button>
 
-Cada mesa tiene juegos preparados y un Maestro de Reglas que los explica.</div>
+                    <div class="qa-answer">
+                        Al llegar te asignaremos una mesa según
+                        la logística del evento. Cada mesa tiene
+                        juegos preparados y un Maestro de Reglas
+                        que los explica.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">🎲 ¿Puedo llevar mis propios juegos?</div>
-                    <div class="qa-answer">¡Sí!
+                    <button
+                        type="button"
+                        class="qa-question">
+                        🎲 ¿Puedo llevar mis propios juegos?
+                    </button>
 
-Puedes llevar cualquier juego.
-Normalmente se juegan después de terminar los juegos oficiales de la reunión.</div>
+                    <div class="qa-answer">
+                        ¡Sí! Puedes llevar cualquier juego.
+                        Normalmente se juegan después de terminar
+                        los juegos oficiales de la reunión.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">🤝 ¿Qué pasa si no conozco a nadie?</div>
-                    <div class="qa-answer">No pasa absolutamente nada.
+                    <button
+                        type="button"
+                        class="qa-question">
+                        🤝 ¿Qué pasa si no conozco a nadie?
+                    </button>
 
-Nuestro objetivo es que conozcas personas con quienes compartir esta afición.
-
-Siempre procuramos integrar a quienes asisten por primera vez.</div>
+                    <div class="qa-answer">
+                        No pasa absolutamente nada.
+                        Nuestro objetivo es que conozcas personas
+                        con quienes compartir esta afición.
+                        Siempre procuramos integrar a quienes
+                        asisten por primera vez.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">💙 ¿JuegAgs es un negocio?</div>
-                    <div class="qa-answer">No.
+                    <button
+                        type="button"
+                        class="qa-question">
+                        💙 ¿JuegAgs es un negocio?
+                    </button>
 
-Somos una comunidad sin fines de lucro.
-
-Las aportaciones se reinvierten en mejorar la experiencia de todos.</div>
+                    <div class="qa-answer">
+                        No. Somos una comunidad sin fines de lucro.
+                        Las aportaciones se reinvierten en mejorar
+                        la experiencia de toda la comunidad.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">🎁 ¿Qué incluye la aportación?</div>
-                    <div class="qa-answer">Nos ayuda a organizar mejores reuniones con:
-🎉 Dinámicas.
-🏆 Premiaciones.
-🎂 Cumpleaños.
-🎁 Sorpresas para la comunidad.
-🛠️ Materiales.
-🎲 Nuevos juegos y actividades.</div>
+                    <button
+                        type="button"
+                        class="qa-question">
+                        🎁 ¿Qué incluye la aportación?
+                    </button>
+
+                    <div class="qa-answer">
+                        La aportación nos ayuda a organizar mejores
+                        reuniones con dinámicas, premiaciones,
+                        cumpleaños, sorpresas, materiales,
+                        juegos y actividades.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">❤️ ¿Y si en algún momento no puedo pagar?</div>
-                    <div class="qa-answer">Si alguna vez tienes una situación complicada, acércate al comité.
+                    <button
+                        type="button"
+                        class="qa-question">
+                        ❤️ ¿Y si en algún momento no puedo pagar?
+                    </button>
 
-Lo importante es que nadie deje de formar parte de la comunidad por un tema económico.</div>
+                    <div class="qa-answer">
+                        Si alguna vez tienes una situación complicada,
+                        acércate al comité. Lo importante es que nadie
+                        deje de formar parte de la comunidad por un
+                        tema económico.
+                    </div>
                 </div>
 
                 <div class="qa-item">
-                    <div class="qa-question">🙋 ¿Cómo puedo ayudar?</div>
-                    <div class="qa-answer">Hay muchas maneras:
-🎲 Prestando juegos.
-📖 Siendo Maestro de Reglas.
-🤝 Ayudando en eventos.
-📸 Tomando fotos.
-💙 Invitando nuevos jugadores.</div>
-                </div>
+                    <button
+                        type="button"
+                        class="qa-question">
+                        🙋 ¿Cómo puedo ayudar?
+                    </button>
 
+                    <div class="qa-answer">
+                        Hay muchas maneras: prestando juegos,
+                        siendo Maestro de Reglas, ayudando en eventos,
+                        tomando fotos o invitando a nuevas personas.
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
+    </main>
 
-    </div>
+    <!-- PIE DE PÁGINA -->
 
     <footer class="footer-juegags">
+        <div class="footer-content">
+            <img
+                src="./assets/images/Juegags_color.png"
+                alt="JuegAgs"
+                class="footer-logo">
 
-    <div class="footer-content">
+            <p class="footer-text">
+                JuegAgs®
+                <br>
+                Comunidad de Juegos de Mesa en Aguascalientes
+            </p>
 
-        <img
-            src="./assets/images/Juegags_color.png"
-            alt="JuegAgs"
-            class="footer-logo">
+            <div class="footer-legal">
+                <a
+                    href="./docs/Aviso_Privacidad_JuegAgs.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Aviso de Privacidad
+                </a>
 
-        <p class="footer-text">
-            JuegAgs®<br>
-            Comunidad de Juegos de Mesa en Aguascalientes
-        </p>
+                <a
+                    href="./docs/Reglamento_JuegAgs.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Reglamento de Convivencia Digital
+                </a>
 
-        <div class="footer-legal">
+                <a
+                    href="./admin-login.html"
+                    rel="nofollow">
+                    Acceso Comité
+                </a>
+            </div>
 
-            <a
-                href="./docs/Aviso_Privacidad_JuegAgs.pdf"
-                target="_blank"
-                rel="noopener noreferrer">
+            <p class="footer-slogan">
+                Construyendo comunidad a través
+                de los juegos de mesa.
+            </p>
 
-                Aviso de Privacidad
+            <div class="social-links">
+                <a
+                    href="https://www.facebook.com/JuegAgs"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook">
 
-            </a>
+                    <img
+                        src="./assets/images/facebook.png"
+                        alt="Facebook">
+                </a>
 
-            <a
-                href="./docs/Reglamento_JuegAgs.pdf"
-                target="_blank"
-                rel="noopener noreferrer">
+                <a
+                    href="https://www.instagram.com/juegags_?evlk=cmd6MTY2azg5bThh"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram">
 
-                Reglamento de Convivencia Digital
+                    <img
+                        src="./assets/images/instagram.png"
+                        alt="Instagram">
+                </a>
 
-            </a>
+                <a
+                    href="https://chat.whatsapp.com/FBzYsWkLUi28rVOR2gWUSh?s=cl&p=i&iam=2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="WhatsApp">
 
-            <a
-                href="./admin-login.html"
-                rel="nofollow">
+                    <img
+                        src="./assets/images/whatsapp.png"
+                        alt="WhatsApp">
+                </a>
+            </div>
 
-                Acceso Comité
-
-            </a>
-
+            <p class="footer-copy">
+                © 2026 JuegAgs® Todos los derechos reservados.
+            </p>
         </div>
-
-        <p class="footer-slogan">
-            Construyendo comunidad a través de los juegos de mesa.
-        </p>
-
-        <div class="social-links">
-
-            <a href="https://www.facebook.com/JuegAgs"
-               target="_blank"
-               aria-label="Facebook">
-
-                <img src="./assets/images/facebook.png"
-                     alt="Facebook">
-            </a>
-
-            <a href="https://www.instagram.com/juegags_?evlk=cmd6MTY2azg5bThh"
-               target="_blank"
-               aria-label="Instagram">
-
-                <img src="./assets/images/instagram.png"
-                     alt="Instagram">
-            </a>
-
-            <a href="https://chat.whatsapp.com/FBzYsWkLUi28rVOR2gWUSh?s=cl&p=i&iam=2"
-               target="_blank"
-               aria-label="WhatsApp">
-
-                <img src="./assets/images/whatsapp.png"
-                     alt="WhatsApp">
-            </a>
-
-        </div>
-
-        <p class="footer-copy">
-            © 2026 JuegAgs® Todos los derechos reservados.
-        </p>
-
-    </div>
-
     </footer>
 
-    <!-- Modal Estilizado de Confirmación -->
-    <div id="confirmModal" class="modal-overlay">
+    <!-- MODAL DE CONFIRMACIÓN -->
+
+    <div
+        id="confirmModal"
+        class="modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+        aria-describedby="modalMessage">
+
         <div class="modal-card">
-            <h3 id="modalTitle">¡Registro Exitoso! 🎉</h3>
+            <h3 id="modalTitle">
+                ¡Registro exitoso! 🎉
+            </h3>
+
             <p id="modalMessage"></p>
-            <button id="closeModal" class="btn">Entendido</button>
+
+            <button
+                type="button"
+                id="closeModal"
+                class="btn">
+                Entendido
+            </button>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body>
 </html>

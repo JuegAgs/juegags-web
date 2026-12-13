@@ -1,206 +1,2932 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta charset="UTF-8">
+    <title>JuegAgs® - Mi cuenta y eventos</title>
 
-<title>Registro JuegAgs</title>
+    <link rel="stylesheet" href="./style.css">
 
-<style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-body{
+    <style>
+        body {
+            min-height: 100vh;
+        }
 
-    max-width: 800px;
+        .portal-container {
+            max-width: 920px;
+            margin: 35px auto;
+            padding: 0 20px 40px;
+        }
 
-    margin: 30px auto;
+        .portal-card {
+            padding: 30px;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 8px 24px rgba(0, 51, 112, 0.12);
+        }
 
-    padding: 20px;
+        .portal-section,
+        .auth-view {
+            display: none;
+        }
 
-    font-family: Arial, sans-serif;
+        .portal-section.active,
+        .auth-view.active {
+            display: block;
+        }
 
-}
+        .portal-card h2,
+        .portal-card h3 {
+            margin-top: 0;
+        }
 
-input{
+        .portal-field {
+            margin-bottom: 16px;
+        }
 
-    width:100%;
+        .portal-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
 
-    padding:10px;
+        .portal-field input,
+        .portal-field select,
+        .portal-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+        }
 
-    margin-bottom:10px;
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
 
-    box-sizing:border-box;
+        .auth-form {
+            max-width: 650px;
+            margin: 0 auto;
+        }
 
-}
+        .ui-button,
+        .ui-button:link,
+        .ui-button:visited {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 190px;
+            min-height: 45px;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 6px;
+            background: #005fc5;
+            color: #ffffff;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            text-decoration: none;
+        }
 
-button{
+        .ui-button:hover {
+            background: #003370;
+            color: #ffffff;
+        }
 
-    padding:10px 20px;
+        .ui-button:focus-visible,
+        .text-button:focus-visible,
+        .nav-link:focus-visible {
+            outline: 3px solid rgba(0, 95, 197, 0.35);
+            outline-offset: 3px;
+        }
 
-}
+        .ui-button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
 
-</style>
+        .ui-button.secondary {
+            background: #64748b;
+        }
 
+        .ui-button.secondary:hover {
+            background: #475569;
+        }
+
+        .ui-button.danger {
+            background: #a33a32;
+        }
+
+        .ui-button.danger:hover {
+            background: #802c26;
+        }
+
+        .ui-button.card-button {
+            width: 100%;
+            min-width: 0;
+            margin-top: auto;
+        }
+
+        .text-button {
+            display: block;
+            margin: 15px auto 0;
+            padding: 5px;
+            border: 0;
+            background: transparent;
+            color: #005fc5;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        .portal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .portal-message {
+            min-height: 24px;
+            margin-top: 18px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .portal-message.info {
+            color: #005fc5;
+        }
+
+        .portal-message.success {
+            color: #16794a;
+        }
+
+        .portal-message.error {
+            color: #c0392b;
+        }
+
+        .portal-note {
+            margin-top: 12px;
+            color: #64748b;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .account-bar {
+            display: none;
+            padding: 14px 20px;
+            border-bottom: 1px solid #c9dcf4;
+            background: #eaf3ff;
+        }
+
+        .account-bar.visible {
+            display: block;
+        }
+
+        .account-info {
+            display: block;
+            color: #003370;
+            font-size: 0.92rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-status {
+            margin: 0 0 20px;
+            padding: 14px;
+            border-left: 5px solid #005fc5;
+            border-radius: 8px;
+            background: #f2f7ff;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .event-card {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            border: 1px solid #d5e0ee;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 5px 16px rgba(0, 51, 112, 0.08);
+        }
+
+        .event-card h3 {
+            margin-bottom: 10px;
+            color: #003370;
+        }
+
+        .event-card p {
+            margin: 5px 0;
+        }
+
+        .event-description {
+            margin: 12px 0 18px !important;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .event-status,
+        .registration-badge {
+            display: inline-block;
+            align-self: flex-start;
+            margin-bottom: 10px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .event-status {
+            background: #eaf8f0;
+            color: #16794a;
+        }
+
+        .registration-badge {
+            background: #fff3cd;
+            color: #7a5a00;
+        }
+
+        .registration-box {
+            display: none;
+            margin-top: 28px;
+            padding: 22px;
+            border: 1px solid #d5e0ee;
+            border-radius: 12px;
+            background: #f8fbff;
+        }
+
+        .registration-box.visible {
+            display: block;
+        }
+
+        .inscriptions-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .inscription-item {
+            padding: 16px;
+            border-left: 5px solid #005fc5;
+            border-radius: 8px;
+            background: #f2f7ff;
+        }
+
+        .inscription-item h4 {
+            margin: 0 0 8px;
+            color: #003370;
+        }
+
+        .inscription-item p {
+            margin: 4px 0;
+        }
+
+        .empty-state {
+            padding: 24px;
+            border-radius: 10px;
+            background: #f2f7ff;
+            text-align: center;
+        }
+
+        .empty-state h3 {
+            margin-top: 0;
+            color: #003370;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 680px) {
+            .portal-card {
+                padding: 22px 18px;
+            }
+
+            .portal-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .portal-actions {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .ui-button,
+            .ui-button:link,
+            .ui-button:visited {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+    </style>
 </head>
 
 <body>
+    <header>
+        <div class="header-content">
+            <img
+                src="./assets/images/Juegags_color.png"
+                alt="JuegAgs"
+                class="site-logo">
+        </div>
+    </header>
 
-<h1>Registro JuegAgs</h1>
+    <div id="accountBar" class="account-bar">
+        <span id="accountInfo" class="account-info">
+            Sesión iniciada
+        </span>
+    </div>
 
-<label>
+    <nav aria-label="Portal de la comunidad">
+        <a
+            href="#cuenta"
+            class="nav-link active"
+            data-portal-target="cuenta">
+            Mi cuenta
+        </a>
 
-Teléfono
+        <a
+            href="#eventos"
+            class="nav-link"
+            data-portal-target="eventos">
+            Eventos disponibles
+        </a>
 
-</label>
+        <a
+            href="#inscripciones"
+            class="nav-link"
+            data-portal-target="inscripciones">
+            Mis inscripciones
+        </a>
+    </nav>
 
-<input
-    id="telefono">
+    <main class="portal-container">
+        <!-- CUENTA -->
 
-<button id="buscarBtn">
+        <section id="section-cuenta" class="portal-section active">
+            <div class="portal-card">
+                <!-- PANEL SIN SESIÓN -->
 
-Buscar
+                <div id="authPanel">
+                    <!-- INICIAR SESIÓN -->
 
-</button>
+                    <div id="loginView" class="auth-view active">
+                        <form id="loginForm" class="auth-form">
+                            <h2>Iniciar sesión</h2>
 
-<hr>
+                            <p>
+                                Accede con tu correo y contraseña
+                                para inscribirte a los eventos.
+                            </p>
 
-<label>
+                            <div class="portal-field">
+                                <label for="loginEmail">
+                                    Correo electrónico
+                                </label>
 
-Nombre
+                                <input
+                                    type="email"
+                                    id="loginEmail"
+                                    class="search-box"
+                                    autocomplete="email"
+                                    required>
+                            </div>
 
-</label>
+                            <div class="portal-field">
+                                <label for="loginPassword">
+                                    Contraseña
+                                </label>
 
-<input id="nombre">
+                                <input
+                                    type="password"
+                                    id="loginPassword"
+                                    class="search-box"
+                                    autocomplete="current-password"
+                                    minlength="8"
+                                    required>
+                            </div>
 
-<label>
+                            <div class="portal-actions">
+                                <button
+                                    type="submit"
+                                    id="loginBtn"
+                                    class="ui-button">
+                                    Iniciar sesión
+                                </button>
 
-Correo
+                                <button
+                                    type="button"
+                                    id="goToRegisterBtn"
+                                    class="ui-button secondary">
+                                    Crear cuenta
+                                </button>
 
-</label>
+                                <a
+                                    href="./index.html"
+                                    class="ui-button secondary">
+                                    Volver a JuegAgs
+                                </a>
+                            </div>
 
-<input id="correo">
+                            <button
+                                type="button"
+                                id="forgotPasswordBtn"
+                                class="text-button">
+                                He olvidado mi contraseña
+                            </button>
+                        </form>
+                    </div>
 
-<label>
+                    <!-- CREAR CUENTA -->
 
-Día cumpleaños
+                    <div id="registerView" class="auth-view">
+                        <form id="registerForm" class="auth-form">
+                            <h2>Crear cuenta</h2>
 
-</label>
+                            <p>
+                                Crea tu cuenta una sola vez.
+                                Después podrás inscribirte a todos
+                                los eventos disponibles.
+                            </p>
 
-<input
-    id="dia"
-    type="number">
+                            <div class="portal-field">
+                                <label for="registerEmail">
+                                    Correo electrónico
+                                </label>
 
-<label>
+                                <input
+                                    type="email"
+                                    id="registerEmail"
+                                    class="search-box"
+                                    autocomplete="email"
+                                    required>
+                            </div>
 
-Mes cumpleaños
+                            <div class="portal-field">
+                                <label for="registerPhone">
+                                    Teléfono
+                                </label>
 
-</label>
+                                <input
+                                    type="tel"
+                                    id="registerPhone"
+                                    class="search-box"
+                                    placeholder="4491234567"
+                                    autocomplete="tel"
+                                    inputmode="numeric"
+                                    required>
+                            </div>
 
-<input
-    id="mes"
-    type="number">
+                            <div class="portal-field">
+                                <label for="registerPassword">
+                                    Contraseña
+                                </label>
 
-<div id="resultado"></div>
+                                <input
+                                    type="password"
+                                    id="registerPassword"
+                                    class="search-box"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required>
+                            </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+                            <div class="portal-field">
+                                <label for="registerPasswordConfirm">
+                                    Confirmar contraseña
+                                </label>
 
-<script>
+                                <input
+                                    type="password"
+                                    id="registerPasswordConfirm"
+                                    class="search-box"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required>
+                            </div>
 
-const supabaseUrl =
-    'https://jodnxiieuhtonqarphmp.supabase.co/';
+                            <p class="portal-note">
+                                La contraseña debe tener al menos
+                                8 caracteres. Recibirás un correo
+                                para confirmar la cuenta.
+                            </p>
 
-const supabaseKey =
-    'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+                            <div class="portal-actions">
+                                <button
+                                    type="submit"
+                                    id="registerBtn"
+                                    class="ui-button">
+                                    Crear cuenta
+                                </button>
 
-const supabaseClient =
-    window.supabase.createClient(
-        supabaseUrl,
-        supabaseKey
-    );
+                                <button
+                                    type="button"
+                                    id="goToLoginBtn"
+                                    class="ui-button secondary">
+                                    Ya tengo cuenta
+                                </button>
 
-async function buscarPersona(){
+                                <a
+                                    href="./index.html"
+                                    class="ui-button secondary">
+                                    Volver a JuegAgs
+                                </a>
+                            </div>
+                        </form>
+                    </div>
 
-    const telefono =
+                    <!-- RECUPERAR CONTRASEÑA -->
+
+                    <div id="recoveryView" class="auth-view">
+                        <form id="recoveryForm" class="auth-form">
+                            <h2>Recuperar contraseña</h2>
+
+                            <p>
+                                Escribe tu correo y te enviaremos
+                                un enlace para establecer una contraseña.
+                            </p>
+
+                            <div class="portal-field">
+                                <label for="recoveryEmail">
+                                    Correo electrónico
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="recoveryEmail"
+                                    class="search-box"
+                                    autocomplete="email"
+                                    required>
+                            </div>
+
+                            <div class="portal-actions">
+                                <button
+                                    type="submit"
+                                    id="recoveryBtn"
+                                    class="ui-button">
+                                    Enviar recuperación
+                                </button>
+
+                                <button
+                                    type="button"
+                                    id="backToLoginBtn"
+                                    class="ui-button secondary">
+                                    Volver al login
+                                </button>
+
+                                <a
+                                    href="./index.html"
+                                    class="ui-button secondary">
+                                    Volver a JuegAgs
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- NUEVA CONTRASEÑA -->
+
+                    <div id="newPasswordView" class="auth-view">
+                        <form id="newPasswordForm" class="auth-form">
+                            <h2>Establecer contraseña</h2>
+
+                            <div class="portal-field">
+                                <label for="newPassword">
+                                    Nueva contraseña
+                                </label>
+
+                                <input
+                                    type="password"
+                                    id="newPassword"
+                                    class="search-box"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required>
+                            </div>
+
+                            <div class="portal-field">
+                                <label for="newPasswordConfirm">
+                                    Confirmar nueva contraseña
+                                </label>
+
+                                <input
+                                    type="password"
+                                    id="newPasswordConfirm"
+                                    class="search-box"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required>
+                            </div>
+
+                            <div class="portal-actions">
+                                <button
+                                    type="submit"
+                                    id="newPasswordBtn"
+                                    class="ui-button">
+                                    Guardar contraseña
+                                </button>
+
+                                <button
+                                    type="button"
+                                    id="newPasswordBackBtn"
+                                    class="ui-button secondary">
+                                    Volver al login
+                                </button>
+
+                                <a
+                                    href="./index.html"
+                                    class="ui-button secondary">
+                                    Volver a JuegAgs
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- PERFIL AUTENTICADO -->
+
+                <div id="profilePanel" class="hidden">
+                    <h2>Mi perfil</h2>
+
+                    <p id="profileStatus" class="profile-status">
+                        Cargando perfil...
+                    </p>
+
+                    <form id="profileForm">
+                        <div class="portal-grid">
+                            <div class="portal-field">
+                                <label for="profileName">
+                                    Nombre
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="profileName"
+                                    class="search-box"
+                                    autocomplete="given-name"
+                                    minlength="2"
+                                    maxlength="100"
+                                    required>
+                            </div>
+
+                            <div class="portal-field">
+                                <label for="profileLastName">
+                                    Apellido
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="profileLastName"
+                                    class="search-box"
+                                    autocomplete="family-name"
+                                    minlength="2"
+                                    maxlength="100"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="portal-grid">
+                            <div class="portal-field">
+                                <label for="profilePhone">
+                                    Teléfono
+                                </label>
+
+                                <input
+                                    type="tel"
+                                    id="profilePhone"
+                                    class="search-box"
+                                    autocomplete="tel"
+                                    inputmode="numeric"
+                                    required>
+                            </div>
+
+                            <div class="portal-field">
+                                <label for="profileEmail">
+                                    Correo electrónico
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="profileEmail"
+                                    class="search-box"
+                                    readonly>
+                            </div>
+                        </div>
+
+                        <div class="portal-grid">
+                            <div class="portal-field">
+                                <label for="profileBirthDay">
+                                    Día de cumpleaños
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="profileBirthDay"
+                                    class="search-box"
+                                    min="1"
+                                    max="31"
+                                    step="1"
+                                    required>
+                            </div>
+
+                            <div class="portal-field">
+                                <label for="profileBirthMonth">
+                                    Mes de cumpleaños
+                                </label>
+
+                                <select
+                                    id="profileBirthMonth"
+                                    class="search-box"
+                                    required>
+                                    <option value="">Selecciona</option>
+                                    <option value="1">Enero</option>
+                                    <option value="2">Febrero</option>
+                                    <option value="3">Marzo</option>
+                                    <option value="4">Abril</option>
+                                    <option value="5">Mayo</option>
+                                    <option value="6">Junio</option>
+                                    <option value="7">Julio</option>
+                                    <option value="8">Agosto</option>
+                                    <option value="9">Septiembre</option>
+                                    <option value="10">Octubre</option>
+                                    <option value="11">Noviembre</option>
+                                    <option value="12">Diciembre</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="portal-actions">
+                            <button
+                                type="submit"
+                                id="saveProfileBtn"
+                                class="ui-button">
+                                Guardar perfil
+                            </button>
+
+                            <a
+                                href="./index.html"
+                                class="ui-button secondary">
+                                Volver a JuegAgs
+                            </a>
+
+                            <button
+                                type="button"
+                                id="profileSignOutBtn"
+                                class="ui-button danger">
+                                Cerrar sesión
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <p
+                    id="accountMessage"
+                    class="portal-message"
+                    aria-live="polite">
+                </p>
+            </div>
+        </section>
+
+        <!-- EVENTOS -->
+
+        <section id="section-eventos" class="portal-section">
+            <div class="portal-card">
+                <h2>Eventos disponibles</h2>
+
+                <p>
+                    Selecciona el evento al que deseas inscribirte.
+                </p>
+
+                <div id="eventsGrid" class="events-grid"></div>
+
+                <div id="registrationBox" class="registration-box">
+                    <h3 id="registrationTitle">
+                        Inscripción
+                    </h3>
+
+                    <form id="eventRegistrationForm">
+                        <input
+                            type="hidden"
+                            id="registrationEventId">
+
+                        <div class="portal-field">
+                            <label for="registrationChildren">
+                                Niños acompañantes
+                            </label>
+
+                            <input
+                                type="number"
+                                id="registrationChildren"
+                                class="search-box"
+                                min="0"
+                                step="1"
+                                value="0"
+                                required>
+                        </div>
+
+                        <div class="portal-field">
+                            <label for="registrationReceipt">
+                                Comprobante de pago
+                            </label>
+
+                            <input
+                                type="file"
+                                id="registrationReceipt"
+                                accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf">
+
+                            <p class="portal-note">
+                                Formatos admitidos: JPG, PNG, WEBP o PDF.
+                                Tamaño máximo: 5 MB.
+                                Si ya estabas inscrito y no deseas cambiar
+                                el comprobante, puedes dejarlo vacío.
+                            </p>
+                        </div>
+
+                        <div class="portal-actions">
+                            <button
+                                type="submit"
+                                id="saveRegistrationBtn"
+                                class="ui-button">
+                                Confirmar inscripción
+                            </button>
+
+                            <button
+                                type="button"
+                                id="cancelRegistrationBtn"
+                                class="ui-button secondary">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="portal-actions">
+                    <a
+                        href="./index.html"
+                        class="ui-button secondary">
+                        Volver a JuegAgs
+                    </a>
+
+                    <button
+                        type="button"
+                        id="eventsSignOutBtn"
+                        class="ui-button danger">
+                        Cerrar sesión
+                    </button>
+                </div>
+
+                <p
+                    id="eventsMessage"
+                    class="portal-message"
+                    aria-live="polite">
+                </p>
+            </div>
+        </section>
+
+        <!-- INSCRIPCIONES -->
+
+        <section id="section-inscripciones" class="portal-section">
+            <div class="portal-card">
+                <h2>Mis inscripciones</h2>
+
+                <div
+                    id="inscriptionsList"
+                    class="inscriptions-list">
+                </div>
+
+                <div class="portal-actions">
+                    <button
+                        type="button"
+                        id="goToEventsBtn"
+                        class="ui-button">
+                        Ver eventos disponibles
+                    </button>
+
+                    <a
+                        href="./index.html"
+                        class="ui-button secondary">
+                        Volver a JuegAgs
+                    </a>
+
+                    <button
+                        type="button"
+                        id="inscriptionsSignOutBtn"
+                        class="ui-button danger">
+                        Cerrar sesión
+                    </button>
+                </div>
+
+                <p
+                    id="inscriptionsMessage"
+                    class="portal-message"
+                    aria-live="polite">
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const supabaseUrl =
+            'https://jodnxiieuhtonqarphmp.supabase.co';
+
+        const supabaseKey =
+            'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+
+        const supabaseClient =
+            window.supabase.createClient(
+                supabaseUrl,
+                supabaseKey
+            );
+
+        const PENDING_PHONE_KEY =
+            'juegags_pending_phone';
+
+        let currentUser = null;
+        let currentPerson = null;
+        let activeEvents = [];
+        let userRegistrations = [];
+        let recoveryMode = false;
+        let initializingUserId = null;
+
+        const accountBar =
+            document.getElementById('accountBar');
+
+        const accountInfo =
+            document.getElementById('accountInfo');
+
+        const authPanel =
+            document.getElementById('authPanel');
+
+        const profilePanel =
+            document.getElementById('profilePanel');
+
+        const accountMessage =
+            document.getElementById('accountMessage');
+
+        const eventsMessage =
+            document.getElementById('eventsMessage');
+
+        const inscriptionsMessage =
+            document.getElementById('inscriptionsMessage');
+
+        const eventsGrid =
+            document.getElementById('eventsGrid');
+
+        const inscriptionsList =
+            document.getElementById('inscriptionsList');
+
+        const registrationBox =
+            document.getElementById('registrationBox');
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        function normalizePhone(value) {
+            return String(value || '')
+                .replace(/\D/g, '');
+        }
+
+        function normalizePersonText(value) {
+            return String(value || '')
+                .trim()
+                .replace(/\s+/g, ' ');
+        }
+
+        function showMessage(
+            element,
+            text,
+            type = 'info'
+        ) {
+            element.textContent = text;
+            element.className =
+                `portal-message ${type}`;
+        }
+
+        function clearMessages() {
+            showMessage(
+                accountMessage,
+                '',
+                'info'
+            );
+
+            showMessage(
+                eventsMessage,
+                '',
+                'info'
+            );
+
+            showMessage(
+                inscriptionsMessage,
+                '',
+                'info'
+            );
+        }
+
+        function getRegisterRedirectUrl() {
+            return new URL(
+                './registro.html',
+                window.location.href
+            ).href;
+        }
+
+        function getDaysInMonth(month) {
+            const monthNumber =
+                Number(month);
+
+            if (
+                !Number.isInteger(monthNumber) ||
+                monthNumber < 1 ||
+                monthNumber > 12
+            ) {
+                return 0;
+            }
+
+            return new Date(
+                2024,
+                monthNumber,
+                0
+            ).getDate();
+        }
+
+        function isValidBirthday(day, month) {
+            const dayNumber =
+                Number(day);
+
+            const monthNumber =
+                Number(month);
+
+            if (
+                !Number.isInteger(dayNumber) ||
+                !Number.isInteger(monthNumber)
+            ) {
+                return false;
+            }
+
+            const maximumDay =
+                getDaysInMonth(monthNumber);
+
+            return (
+                maximumDay > 0 &&
+                dayNumber >= 1 &&
+                dayNumber <= maximumDay
+            );
+        }
+
+        function showAuthView(viewId) {
+            document
+                .querySelectorAll('.auth-view')
+                .forEach(function (view) {
+                    view.classList.remove('active');
+                });
+
+            const selectedView =
+                document.getElementById(viewId);
+
+            if (selectedView) {
+                selectedView.classList.add('active');
+            }
+
+            showMessage(
+                accountMessage,
+                '',
+                'info'
+            );
+        }
+
+        function changePortalSection(sectionName) {
+            if (
+                !currentUser &&
+                sectionName !== 'cuenta'
+            ) {
+                sectionName = 'cuenta';
+
+                showMessage(
+                    accountMessage,
+                    'Inicia sesión para consultar esta sección.',
+                    'error'
+                );
+            }
+
+            document
+                .querySelectorAll('.portal-section')
+                .forEach(function (section) {
+                    section.classList.remove('active');
+                });
+
+            document
+                .querySelectorAll('nav .nav-link')
+                .forEach(function (link) {
+                    link.classList.remove('active');
+                });
+
+            const section =
+                document.getElementById(
+                    `section-${sectionName}`
+                );
+
+            const link =
+                document.querySelector(
+                    `[data-portal-target="${sectionName}"]`
+                );
+
+            if (section) {
+                section.classList.add('active');
+            }
+
+            if (link) {
+                link.classList.add('active');
+            }
+
+            if (sectionName === 'eventos') {
+                loadEvents();
+            }
+
+            if (sectionName === 'inscripciones') {
+                loadRegistrations();
+            }
+        }
+
+        async function signUp(event) {
+            event.preventDefault();
+
+            const email =
+                document
+                    .getElementById('registerEmail')
+                    .value
+                    .trim()
+                    .toLowerCase();
+
+            const phone =
+                normalizePhone(
+                    document
+                        .getElementById('registerPhone')
+                        .value
+                );
+
+            const password =
+                document
+                    .getElementById('registerPassword')
+                    .value;
+
+            const passwordConfirm =
+                document
+                    .getElementById(
+                        'registerPasswordConfirm'
+                    )
+                    .value;
+
+            if (!email) {
+                showMessage(
+                    accountMessage,
+                    'Escribe tu correo electrónico.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (phone.length < 10) {
+                showMessage(
+                    accountMessage,
+                    'Escribe un teléfono válido de al menos 10 dígitos.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (password.length < 8) {
+                showMessage(
+                    accountMessage,
+                    'La contraseña debe tener al menos 8 caracteres.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (password !== passwordConfirm) {
+                showMessage(
+                    accountMessage,
+                    'Las contraseñas no coinciden.',
+                    'error'
+                );
+
+                return;
+            }
+
+            localStorage.setItem(
+                PENDING_PHONE_KEY,
+                phone
+            );
+
+            const registerBtn =
+                document.getElementById('registerBtn');
+
+            registerBtn.disabled = true;
+
+            showMessage(
+                accountMessage,
+                'Creando cuenta...',
+                'info'
+            );
+
+            try {
+                const {
+                    data,
+                    error
+                } = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        emailRedirectTo:
+                            getRegisterRedirectUrl()
+                    }
+                });
+
+                if (error) {
+                    throw error;
+                }
+
+                if (data.session) {
+                    await initializeAuthenticatedUser(
+                        data.session.user
+                    );
+
+                    return;
+                }
+
+                document
+                    .getElementById('loginEmail')
+                    .value =
+                    email;
+
+                showAuthView('loginView');
+
+                showMessage(
+                    accountMessage,
+                    'Cuenta creada. Revisa tu correo, confirma la dirección y después inicia sesión.',
+                    'success'
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                showMessage(
+                    accountMessage,
+                    `No se pudo crear la cuenta: ${error.message}`,
+                    'error'
+                );
+
+            } finally {
+                registerBtn.disabled = false;
+            }
+        }
+
+        async function signIn(event) {
+            event.preventDefault();
+
+            const email =
+                document
+                    .getElementById('loginEmail')
+                    .value
+                    .trim()
+                    .toLowerCase();
+
+            const password =
+                document
+                    .getElementById('loginPassword')
+                    .value;
+
+            if (!email) {
+                showMessage(
+                    accountMessage,
+                    'Escribe tu correo electrónico.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (!password) {
+                showMessage(
+                    accountMessage,
+                    'Escribe tu contraseña.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const loginBtn =
+                document.getElementById('loginBtn');
+
+            loginBtn.disabled = true;
+
+            showMessage(
+                accountMessage,
+                'Iniciando sesión...',
+                'info'
+            );
+
+            try {
+                const {
+                    data,
+                    error
+                } = await supabaseClient
+                    .auth
+                    .signInWithPassword({
+                        email,
+                        password
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                await initializeAuthenticatedUser(
+                    data.user
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                showMessage(
+                    accountMessage,
+                    `No se pudo iniciar sesión: ${error.message}`,
+                    'error'
+                );
+
+            } finally {
+                loginBtn.disabled = false;
+            }
+        }
+
+        async function sendPasswordRecovery(event) {
+            event.preventDefault();
+
+            const email =
+                document
+                    .getElementById('recoveryEmail')
+                    .value
+                    .trim()
+                    .toLowerCase();
+
+            if (!email) {
+                showMessage(
+                    accountMessage,
+                    'Escribe tu correo electrónico.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const recoveryBtn =
+                document.getElementById('recoveryBtn');
+
+            recoveryBtn.disabled = true;
+
+            showMessage(
+                accountMessage,
+                'Enviando recuperación...',
+                'info'
+            );
+
+            try {
+                const {
+                    error
+                } = await supabaseClient
+                    .auth
+                    .resetPasswordForEmail(
+                        email,
+                        {
+                            redirectTo:
+                                getRegisterRedirectUrl()
+                        }
+                    );
+
+                if (error) {
+                    throw error;
+                }
+
+                showMessage(
+                    accountMessage,
+                    'Revisa tu correo para establecer una nueva contraseña.',
+                    'success'
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                showMessage(
+                    accountMessage,
+                    `No se pudo enviar la recuperación: ${error.message}`,
+                    'error'
+                );
+
+            } finally {
+                recoveryBtn.disabled = false;
+            }
+        }
+
+        async function updatePassword(event) {
+            event.preventDefault();
+
+            const password =
+                document
+                    .getElementById('newPassword')
+                    .value;
+
+            const confirmation =
+                document
+                    .getElementById(
+                        'newPasswordConfirm'
+                    )
+                    .value;
+
+            if (password.length < 8) {
+                showMessage(
+                    accountMessage,
+                    'La contraseña debe tener al menos 8 caracteres.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (password !== confirmation) {
+                showMessage(
+                    accountMessage,
+                    'Las contraseñas no coinciden.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const button =
+                document.getElementById(
+                    'newPasswordBtn'
+                );
+
+            button.disabled = true;
+
+            try {
+                const {
+                    error
+                } = await supabaseClient
+                    .auth
+                    .updateUser({
+                        password
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                recoveryMode = false;
+
+                const {
+                    data
+                } = await supabaseClient
+                    .auth
+                    .getSession();
+
+                if (data.session) {
+                    await initializeAuthenticatedUser(
+                        data.session.user
+                    );
+                } else {
+                    showAuthView('loginView');
+
+                    showMessage(
+                        accountMessage,
+                        'Contraseña guardada. Ya puedes iniciar sesión.',
+                        'success'
+                    );
+                }
+
+            } catch (error) {
+                console.error(error);
+
+                showMessage(
+                    accountMessage,
+                    `No se pudo cambiar la contraseña: ${error.message}`,
+                    'error'
+                );
+
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function linkExistingPerson(phone) {
+            const {
+                data,
+                error
+            } = await supabaseClient
+                .rpc(
+                    'vincular_persona_existente',
+                    {
+                        p_telefono:
+                            phone
+                    }
+                );
+
+            if (error) {
+                console.error(error);
+                return false;
+            }
+
+            return Boolean(data);
+        }
+
+        async function loadPerson() {
+            const {
+                data,
+                error
+            } = await supabaseClient
+                .from('personas')
+                .select('*')
+                .eq(
+                    'user_id',
+                    currentUser.id
+                )
+                .maybeSingle();
+
+            if (error) {
+                console.error(error);
+
+                showMessage(
+                    accountMessage,
+                    `No se pudo cargar el perfil: ${error.message}`,
+                    'error'
+                );
+
+                return null;
+            }
+
+            return data || null;
+        }
+
+        function fillProfile(person) {
+            document
+                .getElementById('profileName')
+                .value =
+                person
+                    ? person.nombre || ''
+                    : '';
+
+            document
+                .getElementById('profileLastName')
+                .value =
+                person
+                    ? person.apellido || ''
+                    : '';
+
+            document
+                .getElementById('profilePhone')
+                .value =
+                person
+                    ? person.telefono || ''
+                    : localStorage.getItem(
+                        PENDING_PHONE_KEY
+                    ) || '';
+
+            document
+                .getElementById('profileEmail')
+                .value =
+                currentUser.email || '';
+
+            document
+                .getElementById('profileBirthDay')
+                .value =
+                person
+                    ? person.dia_cumple || ''
+                    : '';
+
+            document
+                .getElementById('profileBirthMonth')
+                .value =
+                person
+                    ? person.mes_cumple || ''
+                    : '';
+
+            document
+                .getElementById('profileStatus')
+                .textContent =
+                person
+                    ? 'Perfil encontrado. Puedes corregir los datos si es necesario.'
+                    : 'Completa tu nombre, apellido y demás datos antes de inscribirte a un evento.';
+        }
+
+        async function initializeAuthenticatedUser(user) {
+            if (!user) {
+                return;
+            }
+
+            if (initializingUserId === user.id) {
+                return;
+            }
+
+            initializingUserId = user.id;
+
+            try {
+                currentUser = user;
+
+                clearMessages();
+
+                authPanel.classList.add('hidden');
+                profilePanel.classList.remove('hidden');
+                accountBar.classList.add('visible');
+
+                accountInfo.textContent =
+                    user.email ||
+                    'Sesión iniciada';
+
+                let person =
+                    await loadPerson();
+
+                const pendingPhone =
+                    localStorage.getItem(
+                        PENDING_PHONE_KEY
+                    );
+
+                if (!person && pendingPhone) {
+                    await linkExistingPerson(
+                        pendingPhone
+                    );
+
+                    person =
+                        await loadPerson();
+                }
+
+                currentPerson = person;
+
+                if (person) {
+                    localStorage.removeItem(
+                        PENDING_PHONE_KEY
+                    );
+                }
+
+                fillProfile(person);
+
+                await loadEvents();
+                await loadRegistrations();
+
+            } finally {
+                initializingUserId = null;
+            }
+        }
+
+        async function saveProfile(event) {
+            event.preventDefault();
+
+            const name =
+                normalizePersonText(
+                    document
+                        .getElementById('profileName')
+                        .value
+                );
+
+            const lastName =
+                normalizePersonText(
+                    document
+                        .getElementById('profileLastName')
+                        .value
+                );
+
+            const phone =
+                normalizePhone(
+                    document
+                        .getElementById('profilePhone')
+                        .value
+                );
+
+            const day =
+                Number(
+                    document
+                        .getElementById('profileBirthDay')
+                        .value
+                );
+
+            const month =
+                Number(
+                    document
+                        .getElementById('profileBirthMonth')
+                        .value
+                );
+
+            if (name.length < 2) {
+                showMessage(
+                    accountMessage,
+                    'Escribe un nombre válido de al menos dos caracteres.',
+                    'error'
+                );
+
+                document
+                    .getElementById('profileName')
+                    .focus();
+
+                return;
+            }
+
+            if (lastName.length < 2) {
+                showMessage(
+                    accountMessage,
+                    'Escribe un apellido válido de al menos dos caracteres.',
+                    'error'
+                );
+
+                document
+                    .getElementById('profileLastName')
+                    .focus();
+
+                return;
+            }
+
+            if (phone.length < 10) {
+                showMessage(
+                    accountMessage,
+                    'Escribe un teléfono válido de al menos 10 dígitos.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (!isValidBirthday(day, month)) {
+                showMessage(
+                    accountMessage,
+                    'Selecciona un día y un mes de cumpleaños válidos.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const saveButton =
+                document.getElementById(
+                    'saveProfileBtn'
+                );
+
+            saveButton.disabled = true;
+
+            showMessage(
+                accountMessage,
+                'Guardando perfil...',
+                'info'
+            );
+
+            try {
+                if (!currentPerson) {
+                    const linked =
+                        await linkExistingPerson(
+                            phone
+                        );
+
+                    if (linked) {
+                        currentPerson =
+                            await loadPerson();
+                    }
+                }
+
+                const payload = {
+                    user_id:
+                        currentUser.id,
+                    nombre:
+                        name,
+                    apellido:
+                        lastName,
+                    telefono:
+                        phone,
+                    correo:
+                        currentUser.email,
+                    dia_cumple:
+                        day,
+                    mes_cumple:
+                        month
+                };
+
+                let result;
+
+                if (currentPerson) {
+                    result =
+                        await supabaseClient
+                            .from('personas')
+                            .update(payload)
+                            .eq(
+                                'id',
+                                currentPerson.id
+                            )
+                            .select()
+                            .single();
+                } else {
+                    result =
+                        await supabaseClient
+                            .from('personas')
+                            .insert(payload)
+                            .select()
+                            .single();
+                }
+
+                if (result.error) {
+                    throw result.error;
+                }
+
+                currentPerson =
+                    result.data;
+
+                localStorage.removeItem(
+                    PENDING_PHONE_KEY
+                );
+
+                fillProfile(
+                    currentPerson
+                );
+
+                showMessage(
+                    accountMessage,
+                    'Perfil guardado correctamente.',
+                    'success'
+                );
+
+                await loadEvents();
+                await loadRegistrations();
+
+            } catch (error) {
+                console.error(error);
+
+                showMessage(
+                    accountMessage,
+                    `No se pudo guardar el perfil: ${error.message}`,
+                    'error'
+                );
+
+            } finally {
+                saveButton.disabled = false;
+            }
+        }
+
+        async function loadEvents() {
+            if (!currentUser) {
+                return;
+            }
+
+            const {
+                data,
+                error
+            } = await supabaseClient
+                .from('eventos')
+                .select('*')
+                .eq('activo', true)
+                .order(
+                    'id',
+                    {
+                        ascending: true
+                    }
+                );
+
+            if (error) {
+                console.error(error);
+
+                showMessage(
+                    eventsMessage,
+                    `No se pudieron cargar los eventos: ${error.message}`,
+                    'error'
+                );
+
+                return;
+            }
+
+            activeEvents = data || [];
+
+            renderEvents();
+        }
+
+        function getRegistrationForEvent(eventId) {
+            return userRegistrations.find(
+                function (registration) {
+                    return (
+                        String(
+                            registration.evento_id
+                        ) ===
+                        String(eventId)
+                    );
+                }
+            );
+        }
+
+        function renderEvents() {
+            eventsGrid.innerHTML = '';
+
+            if (!currentPerson) {
+                eventsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Completa tu perfil</h3>
+
+                        <p>
+                            Guarda primero tus datos personales
+                            para poder inscribirte a eventos.
+                        </p>
+                    </div>
+                `;
+
+                return;
+            }
+
+            if (!activeEvents.length) {
+                eventsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No hay eventos disponibles</h3>
+
+                        <p>
+                            Vuelve a consultar más adelante.
+                        </p>
+                    </div>
+                `;
+
+                return;
+            }
+
+            activeEvents.forEach(function (event) {
+                const registration =
+                    getRegistrationForEvent(
+                        event.id
+                    );
+
+                const card =
+                    document.createElement(
+                        'article'
+                    );
+
+                card.className =
+                    'event-card';
+
+                card.innerHTML = `
+                    ${
+                        registration
+                            ? `
+                                <span class="registration-badge">
+                                    Ya estás inscrito
+                                </span>
+                            `
+                            : `
+                                <span class="event-status">
+                                    Inscripciones abiertas
+                                </span>
+                            `
+                    }
+
+                    <h3>
+                        ${escapeHtml(event.titulo)}
+                    </h3>
+
+                    <p>
+                        <strong>Temática:</strong>
+                        ${escapeHtml(
+                            event.tematica ||
+                            'Por confirmar'
+                        )}
+                    </p>
+
+                    <p>
+                        <strong>Fecha:</strong>
+                        ${escapeHtml(
+                            event.fecha ||
+                            'Por confirmar'
+                        )}
+                    </p>
+
+                    <p>
+                        <strong>Horario:</strong>
+                        ${escapeHtml(
+                            event.horario ||
+                            'Por confirmar'
+                        )}
+                    </p>
+
+                    <p>
+                        <strong>Aportación:</strong>
+                        ${escapeHtml(
+                            event.aportacion ||
+                            'Por confirmar'
+                        )}
+                    </p>
+
+                    <p>
+                        <strong>Cupo máximo:</strong>
+                        ${escapeHtml(
+                            event.cupo_maximo ??
+                            'Sin límite indicado'
+                        )}
+                    </p>
+
+                    <p class="event-description">
+                        ${escapeHtml(
+                            event.descripcion ||
+                            ''
+                        )}
+                    </p>
+
+                    <button
+                        type="button"
+                        class="ui-button card-button event-register-button"
+                        data-event-id="${escapeHtml(event.id)}">
+
+                        ${
+                            registration
+                                ? 'Actualizar inscripción'
+                                : 'Inscribirme'
+                        }
+
+                    </button>
+                `;
+
+                eventsGrid.appendChild(card);
+            });
+
+            document
+                .querySelectorAll(
+                    '.event-register-button'
+                )
+                .forEach(function (button) {
+                    button.addEventListener(
+                        'click',
+                        function () {
+                            openRegistrationForm(
+                                button.dataset.eventId
+                            );
+                        }
+                    );
+                });
+        }
+
+        async function loadRegistrations() {
+            if (
+                !currentUser ||
+                !currentPerson
+            ) {
+                userRegistrations = [];
+
+                renderRegistrations();
+                renderEvents();
+
+                return;
+            }
+
+            const {
+                data,
+                error
+            } = await supabaseClient
+                .from('registros_eventos')
+                .select(`
+                    id,
+                    evento_id,
+                    persona_id,
+                    primera_vez,
+                    ninos,
+                    comprobante_url,
+                    creado_en,
+                    eventos (
+                        id,
+                        titulo,
+                        fecha,
+                        horario,
+                        activo
+                    )
+                `)
+                .eq(
+                    'persona_id',
+                    currentPerson.id
+                )
+                .order(
+                    'creado_en',
+                    {
+                        ascending: false
+                    }
+                );
+
+            if (error) {
+                console.error(error);
+
+                showMessage(
+                    inscriptionsMessage,
+                    `No se pudieron cargar las inscripciones: ${error.message}`,
+                    'error'
+                );
+
+                return;
+            }
+
+            userRegistrations = data || [];
+
+            renderRegistrations();
+            renderEvents();
+        }
+
+        function renderRegistrations() {
+            inscriptionsList.innerHTML = '';
+
+            if (!currentPerson) {
+                inscriptionsList.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Completa tu perfil</h3>
+
+                        <p>
+                            Cuando guardes tu perfil,
+                            aquí aparecerán tus inscripciones.
+                        </p>
+                    </div>
+                `;
+
+                return;
+            }
+
+            if (!userRegistrations.length) {
+                inscriptionsList.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Aún no tienes inscripciones</h3>
+
+                        <p>
+                            Consulta los eventos disponibles
+                            y selecciona uno para inscribirte.
+                        </p>
+                    </div>
+                `;
+
+                return;
+            }
+
+            userRegistrations.forEach(
+                function (registration) {
+                    const event =
+                        registration.eventos || {};
+
+                    const item =
+                        document.createElement(
+                            'article'
+                        );
+
+                    item.className =
+                        'inscription-item';
+
+                    item.innerHTML = `
+                        <h4>
+                            ${escapeHtml(
+                                event.titulo ||
+                                'Evento'
+                            )}
+                        </h4>
+
+                        <p>
+                            <strong>Fecha:</strong>
+                            ${escapeHtml(
+                                event.fecha ||
+                                'Por confirmar'
+                            )}
+                        </p>
+
+                        <p>
+                            <strong>Horario:</strong>
+                            ${escapeHtml(
+                                event.horario ||
+                                'Por confirmar'
+                            )}
+                        </p>
+
+                        <p>
+                            <strong>Niños acompañantes:</strong>
+                            ${escapeHtml(
+                                registration.ninos ??
+                                0
+                            )}
+                        </p>
+
+                        <p>
+                            <strong>Estado del evento:</strong>
+                            ${
+                                event.activo
+                                    ? 'Activo'
+                                    : 'Cerrado'
+                            }
+                        </p>
+                    `;
+
+                    inscriptionsList.appendChild(
+                        item
+                    );
+                }
+            );
+        }
+
+        function openRegistrationForm(eventId) {
+            if (!currentPerson) {
+                changePortalSection('cuenta');
+
+                showMessage(
+                    accountMessage,
+                    'Completa y guarda tu perfil antes de inscribirte.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const selectedEvent =
+                activeEvents.find(
+                    function (event) {
+                        return (
+                            String(event.id) ===
+                            String(eventId)
+                        );
+                    }
+                );
+
+            if (!selectedEvent) {
+                showMessage(
+                    eventsMessage,
+                    'El evento ya no está disponible.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const registration =
+                getRegistrationForEvent(
+                    eventId
+                );
+
+            document
+                .getElementById(
+                    'registrationEventId'
+                )
+                .value =
+                selectedEvent.id;
+
+            document
+                .getElementById(
+                    'registrationTitle'
+                )
+                .textContent =
+                registration
+                    ? `Actualizar inscripción: ${selectedEvent.titulo}`
+                    : `Inscripción: ${selectedEvent.titulo}`;
+
+            document
+                .getElementById(
+                    'registrationChildren'
+                )
+                .value =
+                registration
+                    ? registration.ninos ?? 0
+                    : 0;
+
+            document
+                .getElementById(
+                    'registrationReceipt'
+                )
+                .value =
+                '';
+
+            registrationBox.classList.add(
+                'visible'
+            );
+
+            showMessage(
+                eventsMessage,
+                '',
+                'info'
+            );
+
+            registrationBox.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        async function uploadReceipt(
+            file,
+            eventId
+        ) {
+            if (!file) {
+                return null;
+            }
+
+            const maximumSize =
+                5 * 1024 * 1024;
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp',
+                'application/pdf'
+            ];
+
+            const allowedExtensions = [
+                'jpg',
+                'jpeg',
+                'png',
+                'webp',
+                'pdf'
+            ];
+
+            if (file.size > maximumSize) {
+                throw new Error(
+                    'El comprobante supera el límite de 5 MB.'
+                );
+            }
+
+            if (
+                !allowedTypes.includes(
+                    file.type
+                )
+            ) {
+                throw new Error(
+                    'El formato del comprobante no está permitido.'
+                );
+            }
+
+            const extension =
+                file.name
+                    .split('.')
+                    .pop()
+                    .toLowerCase();
+
+            if (
+                !allowedExtensions.includes(
+                    extension
+                )
+            ) {
+                throw new Error(
+                    'La extensión del comprobante no está permitida.'
+                );
+            }
+
+            const path =
+                `${currentUser.id}/${eventId}/comprobante-${Date.now()}.${extension}`;
+
+            const {
+                error
+            } = await supabaseClient
+                .storage
+                .from('comprobantes-eventos')
+                .upload(
+                    path,
+                    file,
+                    {
+                        cacheControl: '3600',
+                        upsert: false
+                    }
+                );
+
+            if (error) {
+                throw error;
+            }
+
+            return path;
+        }
+
+        async function saveEventRegistration(event) {
+            event.preventDefault();
+
+            if (!currentUser) {
+                showMessage(
+                    eventsMessage,
+                    'Tu sesión ya no está disponible. Inicia sesión nuevamente.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (!currentPerson) {
+                showMessage(
+                    eventsMessage,
+                    'Completa primero tu perfil.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const eventId =
+                Number(
+                    document
+                        .getElementById(
+                            'registrationEventId'
+                        )
+                        .value
+                );
+
+            const children =
+                Number(
+                    document
+                        .getElementById(
+                            'registrationChildren'
+                        )
+                        .value
+                );
+
+            const file =
+                document
+                    .getElementById(
+                        'registrationReceipt'
+                    )
+                    .files[0];
+
+            if (
+                !Number.isInteger(eventId) ||
+                eventId < 1
+            ) {
+                showMessage(
+                    eventsMessage,
+                    'No se pudo identificar el evento.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const selectedEvent =
+                activeEvents.find(
+                    function (eventItem) {
+                        return (
+                            Number(eventItem.id) ===
+                            eventId
+                        );
+                    }
+                );
+
+            if (!selectedEvent) {
+                showMessage(
+                    eventsMessage,
+                    'El evento ya no está disponible.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (
+                !Number.isInteger(children) ||
+                children < 0
+            ) {
+                showMessage(
+                    eventsMessage,
+                    'La cantidad de niños debe ser un número entero igual o mayor que cero.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const existing =
+                getRegistrationForEvent(
+                    eventId
+                );
+
+            if (!existing && !file) {
+                showMessage(
+                    eventsMessage,
+                    'Selecciona el comprobante de pago.',
+                    'error'
+                );
+
+                return;
+            }
+
+            const button =
+                document.getElementById(
+                    'saveRegistrationBtn'
+                );
+
+            button.disabled = true;
+
+            showMessage(
+                eventsMessage,
+                'Guardando inscripción...',
+                'info'
+            );
+
+            try {
+                let receiptPath =
+                    existing
+                        ? existing.comprobante_url
+                        : null;
+
+                if (file) {
+                    receiptPath =
+                        await uploadReceipt(
+                            file,
+                            eventId
+                        );
+                }
+
+                const payload = {
+                    evento_id:
+                        eventId,
+                    persona_id:
+                        currentPerson.id,
+                    primera_vez:
+                        existing
+                            ? Boolean(
+                                existing.primera_vez
+                            )
+                            : userRegistrations.length === 0,
+                    ninos:
+                        children,
+                    comprobante_url:
+                        receiptPath
+                };
+
+                let result;
+
+                if (existing) {
+                    result =
+                        await supabaseClient
+                            .from('registros_eventos')
+                            .update(payload)
+                            .eq(
+                                'id',
+                                existing.id
+                            );
+                } else {
+                    result =
+                        await supabaseClient
+                            .from('registros_eventos')
+                            .insert(payload);
+                }
+
+                if (result.error) {
+                    throw result.error;
+                }
+
+                registrationBox.classList.remove(
+                    'visible'
+                );
+
+                document
+                    .getElementById(
+                        'registrationReceipt'
+                    )
+                    .value =
+                    '';
+
+                showMessage(
+                    eventsMessage,
+                    existing
+                        ? 'Inscripción actualizada correctamente.'
+                        : 'Inscripción realizada correctamente.',
+                    'success'
+                );
+
+                await loadRegistrations();
+
+            } catch (error) {
+                console.error(error);
+
+                showMessage(
+                    eventsMessage,
+                    `No se pudo guardar la inscripción: ${error.message}`,
+                    'error'
+                );
+
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function signOut() {
+            try {
+                const {
+                    error
+                } = await supabaseClient
+                    .auth
+                    .signOut();
+
+                if (error) {
+                    throw error;
+                }
+
+            } catch (error) {
+                console.error(error);
+
+                showMessage(
+                    accountMessage,
+                    `No se pudo cerrar la sesión: ${error.message}`,
+                    'error'
+                );
+
+                return;
+            }
+
+            currentUser = null;
+            currentPerson = null;
+            activeEvents = [];
+            userRegistrations = [];
+            initializingUserId = null;
+
+            accountBar.classList.remove('visible');
+            authPanel.classList.remove('hidden');
+            profilePanel.classList.add('hidden');
+            registrationBox.classList.remove('visible');
+
+            clearMessages();
+
+            showAuthView('loginView');
+            changePortalSection('cuenta');
+        }
+
+        async function checkSession() {
+            const {
+                data,
+                error
+            } = await supabaseClient
+                .auth
+                .getSession();
+
+            if (error) {
+                console.error(error);
+
+                showMessage(
+                    accountMessage,
+                    'No se pudo comprobar la sesión.',
+                    'error'
+                );
+
+                return;
+            }
+
+            if (data.session) {
+                await initializeAuthenticatedUser(
+                    data.session.user
+                );
+
+                return;
+            }
+
+            accountBar.classList.remove('visible');
+            authPanel.classList.remove('hidden');
+            profilePanel.classList.add('hidden');
+
+            showAuthView('loginView');
+        }
 
         document
-            .getElementById('telefono')
-            .value;
+            .querySelectorAll(
+                '[data-portal-target]'
+            )
+            .forEach(function (link) {
+                link.addEventListener(
+                    'click',
+                    function (event) {
+                        event.preventDefault();
 
-    const {
-
-        data,
-
-        error
-
-    } = await supabaseClient
-
-        .from('personas')
-
-        .select('*')
-
-        .eq(
-            'telefono',
-            telefono
-        )
-
-        .maybeSingle();
-
-    if(error){
-
-        console.error(error);
-
-        return;
-
-    }
-
-    if(data){
+                        changePortalSection(
+                            link.dataset.portalTarget
+                        );
+                    }
+                );
+            });
 
         document
-            .getElementById('nombre')
-            .value =
-            data.nombre || '';
+            .getElementById('goToRegisterBtn')
+            .addEventListener(
+                'click',
+                function () {
+                    showAuthView('registerView');
+                }
+            );
 
         document
-            .getElementById('correo')
-            .value =
-            data.correo || '';
+            .getElementById('goToLoginBtn')
+            .addEventListener(
+                'click',
+                function () {
+                    showAuthView('loginView');
+                }
+            );
 
         document
-            .getElementById('dia')
-            .value =
-            data.dia_cumple || '';
+            .getElementById('forgotPasswordBtn')
+            .addEventListener(
+                'click',
+                function () {
+                    const loginEmail =
+                        document
+                            .getElementById('loginEmail')
+                            .value
+                            .trim();
+
+                    document
+                        .getElementById('recoveryEmail')
+                        .value =
+                        loginEmail;
+
+                    showAuthView('recoveryView');
+                }
+            );
 
         document
-            .getElementById('mes')
-            .value =
-            data.mes_cumple || '';
+            .getElementById('backToLoginBtn')
+            .addEventListener(
+                'click',
+                function () {
+                    showAuthView('loginView');
+                }
+            );
 
         document
-            .getElementById('resultado')
-            .textContent =
-            'Persona encontrada';
-
-    }
-    else{
+            .getElementById('newPasswordBackBtn')
+            .addEventListener(
+                'click',
+                function () {
+                    recoveryMode = false;
+                    showAuthView('loginView');
+                }
+            );
 
         document
-            .getElementById('resultado')
-            .textContent =
-            'Persona nueva';
+            .getElementById('goToEventsBtn')
+            .addEventListener(
+                'click',
+                function () {
+                    changePortalSection('eventos');
+                }
+            );
 
-    }
+        document
+            .getElementById('loginForm')
+            .addEventListener(
+                'submit',
+                signIn
+            );
 
-}
+        document
+            .getElementById('registerForm')
+            .addEventListener(
+                'submit',
+                signUp
+            );
 
-document
-    .getElementById('buscarBtn')
-    .addEventListener(
-        'click',
-        buscarPersona
-    );
+        document
+            .getElementById('recoveryForm')
+            .addEventListener(
+                'submit',
+                sendPasswordRecovery
+            );
 
-</script>
+        document
+            .getElementById('newPasswordForm')
+            .addEventListener(
+                'submit',
+                updatePassword
+            );
 
+        document
+            .getElementById('profileForm')
+            .addEventListener(
+                'submit',
+                saveProfile
+            );
+
+        document
+            .getElementById('eventRegistrationForm')
+            .addEventListener(
+                'submit',
+                saveEventRegistration
+            );
+
+        document
+            .getElementById('cancelRegistrationBtn')
+            .addEventListener(
+                'click',
+                function () {
+                    registrationBox.classList.remove(
+                        'visible'
+                    );
+
+                    document
+                        .getElementById(
+                            'registrationEventId'
+                        )
+                        .value =
+                        '';
+
+                    document
+                        .getElementById(
+                            'registrationReceipt'
+                        )
+                        .value =
+                        '';
+
+                    document
+                        .getElementById(
+                            'registrationChildren'
+                        )
+                        .value =
+                        0;
+
+                    showMessage(
+                        eventsMessage,
+                        '',
+                        'info'
+                    );
+                }
+            );
+
+        [
+            'profileSignOutBtn',
+            'eventsSignOutBtn',
+            'inscriptionsSignOutBtn'
+        ].forEach(function (buttonId) {
+            const button =
+                document.getElementById(buttonId);
+
+            if (button) {
+                button.addEventListener(
+                    'click',
+                    signOut
+                );
+            }
+        });
+
+        supabaseClient
+            .auth
+            .onAuthStateChange(
+                function (event, session) {
+                    if (
+                        event ===
+                        'PASSWORD_RECOVERY'
+                    ) {
+                        recoveryMode = true;
+
+                        authPanel.classList.remove(
+                            'hidden'
+                        );
+
+                        profilePanel.classList.add(
+                            'hidden'
+                        );
+
+                        changePortalSection(
+                            'cuenta'
+                        );
+
+                        showAuthView(
+                            'newPasswordView'
+                        );
+
+                        return;
+                    }
+
+                    if (
+                        event === 'SIGNED_IN' &&
+                        session &&
+                        !recoveryMode
+                    ) {
+                        initializeAuthenticatedUser(
+                            session.user
+                        );
+                    }
+
+                    if (event === 'SIGNED_OUT') {
+                        currentUser = null;
+                        currentPerson = null;
+
+                        accountBar.classList.remove(
+                            'visible'
+                        );
+                    }
+                }
+            );
+
+        checkSession();
+    </script>
 </body>
-
 </html>
