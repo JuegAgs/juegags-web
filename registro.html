@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
     <title>JuegAgs® - Mi cuenta y eventos</title>
 
@@ -183,6 +185,10 @@
             line-height: 1.5;
         }
 
+        /*
+         * ESTADO DE LA SESIÓN
+         */
+
         .account-bar {
             display: none;
             padding: 14px 20px;
@@ -195,12 +201,101 @@
         }
 
         .account-info {
-            display: block;
+            display: flex;
+            align-items: center;
             color: #003370;
             font-size: 0.92rem;
             font-weight: 700;
             overflow-wrap: anywhere;
         }
+
+        .session-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            flex: 0 0 10px;
+            margin-right: 8px;
+            border-radius: 50%;
+            background: #20a464;
+            box-shadow: 0 0 0 3px rgba(32, 164, 100, 0.16);
+        }
+
+        /*
+         * TARJETA DE BIENVENIDA
+         */
+
+        .welcome-card {
+            display: none;
+            margin-bottom: 24px;
+            padding: 22px;
+            border: 1px solid #b9d6f7;
+            border-left: 6px solid #005fc5;
+            border-radius: 12px;
+            background: linear-gradient(
+                135deg,
+                #f2f7ff 0%,
+                #ffffff 100%
+            );
+            box-shadow: 0 6px 18px rgba(0, 51, 112, 0.08);
+        }
+
+        .welcome-card.visible {
+            display: block;
+        }
+
+        .welcome-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .welcome-card h2 {
+            margin: 0 0 8px;
+            color: #003370;
+        }
+
+        .welcome-card p {
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+
+        .welcome-email {
+            color: #475569;
+            overflow-wrap: anywhere;
+        }
+
+        .session-badge {
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            gap: 7px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: #eaf8f0;
+            color: #16794a;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .session-badge::before {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #20a464;
+            content: "";
+        }
+
+        .welcome-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        /*
+         * PERFIL
+         */
 
         .profile-status {
             margin: 0 0 20px;
@@ -210,9 +305,16 @@
             background: #f2f7ff;
         }
 
+        /*
+         * EVENTOS
+         */
+
         .events-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(270px, 1fr)
+            );
             gap: 18px;
             margin-top: 20px;
         }
@@ -276,6 +378,10 @@
             display: block;
         }
 
+        /*
+         * INSCRIPCIONES
+         */
+
         .inscriptions-list {
             display: grid;
             gap: 12px;
@@ -314,6 +420,10 @@
             display: none !important;
         }
 
+        /*
+         * DISEÑO RESPONSIVO
+         */
+
         @media (max-width: 680px) {
             .portal-card {
                 padding: 22px 18px;
@@ -321,6 +431,20 @@
 
             .portal-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .welcome-card-header {
+                flex-direction: column;
+            }
+
+            .welcome-actions {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-actions .ui-button {
+                width: 100%;
+                min-width: 0;
             }
 
             .portal-actions {
@@ -337,7 +461,6 @@
         }
     </style>
 </head>
-
 <body>
     <header>
         <div class="header-content">
@@ -350,7 +473,12 @@
 
     <div id="accountBar" class="account-bar">
         <span id="accountInfo" class="account-info">
-            Sesión iniciada
+            <span
+                class="session-dot"
+                aria-hidden="true">
+            </span>
+
+            Sesión activa
         </span>
     </div>
 
@@ -380,15 +508,24 @@
     <main class="portal-container">
         <!-- CUENTA -->
 
-        <section id="section-cuenta" class="portal-section active">
+        <section
+            id="section-cuenta"
+            class="portal-section active">
+
             <div class="portal-card">
                 <!-- PANEL SIN SESIÓN -->
 
                 <div id="authPanel">
                     <!-- INICIAR SESIÓN -->
 
-                    <div id="loginView" class="auth-view active">
-                        <form id="loginForm" class="auth-form">
+                    <div
+                        id="loginView"
+                        class="auth-view active">
+
+                        <form
+                            id="loginForm"
+                            class="auth-form">
+
                             <h2>Iniciar sesión</h2>
 
                             <p>
@@ -404,8 +541,9 @@
                                 <input
                                     type="email"
                                     id="loginEmail"
+                                    name="username"
                                     class="search-box"
-                                    autocomplete="email"
+                                    autocomplete="username"
                                     required>
                             </div>
 
@@ -417,6 +555,7 @@
                                 <input
                                     type="password"
                                     id="loginPassword"
+                                    name="password"
                                     class="search-box"
                                     autocomplete="current-password"
                                     minlength="8"
@@ -456,8 +595,14 @@
 
                     <!-- CREAR CUENTA -->
 
-                    <div id="registerView" class="auth-view">
-                        <form id="registerForm" class="auth-form">
+                    <div
+                        id="registerView"
+                        class="auth-view">
+
+                        <form
+                            id="registerForm"
+                            class="auth-form">
+
                             <h2>Crear cuenta</h2>
 
                             <p>
@@ -474,6 +619,7 @@
                                 <input
                                     type="email"
                                     id="registerEmail"
+                                    name="register-email"
                                     class="search-box"
                                     autocomplete="email"
                                     required>
@@ -487,6 +633,7 @@
                                 <input
                                     type="tel"
                                     id="registerPhone"
+                                    name="register-phone"
                                     class="search-box"
                                     placeholder="4491234567"
                                     autocomplete="tel"
@@ -502,6 +649,7 @@
                                 <input
                                     type="password"
                                     id="registerPassword"
+                                    name="new-password"
                                     class="search-box"
                                     autocomplete="new-password"
                                     minlength="8"
@@ -516,6 +664,7 @@
                                 <input
                                     type="password"
                                     id="registerPasswordConfirm"
+                                    name="confirm-new-password"
                                     class="search-box"
                                     autocomplete="new-password"
                                     minlength="8"
@@ -554,8 +703,14 @@
 
                     <!-- RECUPERAR CONTRASEÑA -->
 
-                    <div id="recoveryView" class="auth-view">
-                        <form id="recoveryForm" class="auth-form">
+                    <div
+                        id="recoveryView"
+                        class="auth-view">
+
+                        <form
+                            id="recoveryForm"
+                            class="auth-form">
+
                             <h2>Recuperar contraseña</h2>
 
                             <p>
@@ -571,6 +726,7 @@
                                 <input
                                     type="email"
                                     id="recoveryEmail"
+                                    name="recovery-email"
                                     class="search-box"
                                     autocomplete="email"
                                     required>
@@ -602,8 +758,14 @@
 
                     <!-- NUEVA CONTRASEÑA -->
 
-                    <div id="newPasswordView" class="auth-view">
-                        <form id="newPasswordForm" class="auth-form">
+                    <div
+                        id="newPasswordView"
+                        class="auth-view">
+
+                        <form
+                            id="newPasswordForm"
+                            class="auth-form">
+
                             <h2>Establecer contraseña</h2>
 
                             <div class="portal-field">
@@ -614,6 +776,7 @@
                                 <input
                                     type="password"
                                     id="newPassword"
+                                    name="recovery-new-password"
                                     class="search-box"
                                     autocomplete="new-password"
                                     minlength="8"
@@ -628,6 +791,7 @@
                                 <input
                                     type="password"
                                     id="newPasswordConfirm"
+                                    name="recovery-confirm-password"
                                     class="search-box"
                                     autocomplete="new-password"
                                     minlength="8"
@@ -661,10 +825,53 @@
 
                 <!-- PERFIL AUTENTICADO -->
 
-                <div id="profilePanel" class="hidden">
+                <div
+                    id="profilePanel"
+                    class="hidden">
+
+                    <!-- TARJETA DE BIENVENIDA -->
+
+                    <div
+                        id="welcomeCard"
+                        class="welcome-card"
+                        aria-live="polite">
+
+                        <div class="welcome-card-header">
+                            <div>
+                                <h2 id="welcomeTitle">
+                                    ¡Bienvenido a JuegAgs! 👋
+                                </h2>
+
+                                <p id="welcomeMessage">
+                                    Tu sesión está activa.
+                                </p>
+
+                                <p class="welcome-email">
+                                    Has iniciado sesión con
+                                    <strong id="welcomeEmail"></strong>
+                                </p>
+                            </div>
+
+                            <span class="session-badge">
+                                Sesión activa
+                            </span>
+                        </div>
+
+                        <div class="welcome-actions">
+                            <button
+                                type="button"
+                                id="welcomeEventsBtn"
+                                class="ui-button">
+                                Ver eventos disponibles
+                            </button>
+                        </div>
+                    </div>
+
                     <h2>Mi perfil</h2>
 
-                    <p id="profileStatus" class="profile-status">
+                    <p
+                        id="profileStatus"
+                        class="profile-status">
                         Cargando perfil...
                     </p>
 
@@ -678,6 +885,7 @@
                                 <input
                                     type="text"
                                     id="profileName"
+                                    name="given-name"
                                     class="search-box"
                                     autocomplete="given-name"
                                     minlength="2"
@@ -693,6 +901,7 @@
                                 <input
                                     type="text"
                                     id="profileLastName"
+                                    name="family-name"
                                     class="search-box"
                                     autocomplete="family-name"
                                     minlength="2"
@@ -710,6 +919,7 @@
                                 <input
                                     type="tel"
                                     id="profilePhone"
+                                    name="profile-phone"
                                     class="search-box"
                                     autocomplete="tel"
                                     inputmode="numeric"
@@ -724,6 +934,7 @@
                                 <input
                                     type="email"
                                     id="profileEmail"
+                                    name="profile-email"
                                     class="search-box"
                                     readonly>
                             </div>
@@ -738,6 +949,7 @@
                                 <input
                                     type="number"
                                     id="profileBirthDay"
+                                    name="birthday-day"
                                     class="search-box"
                                     min="1"
                                     max="31"
@@ -752,9 +964,14 @@
 
                                 <select
                                     id="profileBirthMonth"
+                                    name="birthday-month"
                                     class="search-box"
                                     required>
-                                    <option value="">Selecciona</option>
+
+                                    <option value="">
+                                        Selecciona
+                                    </option>
+
                                     <option value="1">Enero</option>
                                     <option value="2">Febrero</option>
                                     <option value="3">Marzo</option>
@@ -805,7 +1022,10 @@
 
         <!-- EVENTOS -->
 
-        <section id="section-eventos" class="portal-section">
+        <section
+            id="section-eventos"
+            class="portal-section">
+
             <div class="portal-card">
                 <h2>Eventos disponibles</h2>
 
@@ -813,9 +1033,15 @@
                     Selecciona el evento al que deseas inscribirte.
                 </p>
 
-                <div id="eventsGrid" class="events-grid"></div>
+                <div
+                    id="eventsGrid"
+                    class="events-grid">
+                </div>
 
-                <div id="registrationBox" class="registration-box">
+                <div
+                    id="registrationBox"
+                    class="registration-box">
+
                     <h3 id="registrationTitle">
                         Inscripción
                     </h3>
@@ -901,7 +1127,10 @@
 
         <!-- INSCRIPCIONES -->
 
-        <section id="section-inscripciones" class="portal-section">
+        <section
+            id="section-inscripciones"
+            class="portal-section">
+
             <div class="portal-card">
                 <h2>Mis inscripciones</h2>
 
@@ -942,20 +1171,10 @@
     </main>
 
     <script>
-        const supabaseUrl =
-            'https://jodnxiieuhtonqarphmp.supabase.co';
-
-        const supabaseKey =
-            'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
-
-        const supabaseClient =
-            window.supabase.createClient(
-                supabaseUrl,
-                supabaseKey
-            );
-
-        const PENDING_PHONE_KEY =
-            'juegags_pending_phone';
+        const supabaseUrl = 'https://jodnxiieuhtonqarphmp.supabase.co';
+        const supabaseKey = 'sb_publishable_yM3wjR1uL0cVVXkvqieBdw_DiP9buj4';
+        const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+        const PENDING_PHONE_KEY = 'juegags_pending_phone';
 
         let currentUser = null;
         let currentPerson = null;
@@ -964,35 +1183,20 @@
         let recoveryMode = false;
         let initializingUserId = null;
 
-        const accountBar =
-            document.getElementById('accountBar');
-
-        const accountInfo =
-            document.getElementById('accountInfo');
-
-        const authPanel =
-            document.getElementById('authPanel');
-
-        const profilePanel =
-            document.getElementById('profilePanel');
-
-        const accountMessage =
-            document.getElementById('accountMessage');
-
-        const eventsMessage =
-            document.getElementById('eventsMessage');
-
-        const inscriptionsMessage =
-            document.getElementById('inscriptionsMessage');
-
-        const eventsGrid =
-            document.getElementById('eventsGrid');
-
-        const inscriptionsList =
-            document.getElementById('inscriptionsList');
-
-        const registrationBox =
-            document.getElementById('registrationBox');
+        const accountBar = document.getElementById('accountBar');
+        const accountInfo = document.getElementById('accountInfo');
+        const authPanel = document.getElementById('authPanel');
+        const profilePanel = document.getElementById('profilePanel');
+        const welcomeCard = document.getElementById('welcomeCard');
+        const welcomeTitle = document.getElementById('welcomeTitle');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const welcomeEmail = document.getElementById('welcomeEmail');
+        const accountMessage = document.getElementById('accountMessage');
+        const eventsMessage = document.getElementById('eventsMessage');
+        const inscriptionsMessage = document.getElementById('inscriptionsMessage');
+        const eventsGrid = document.getElementById('eventsGrid');
+        const inscriptionsList = document.getElementById('inscriptionsList');
+        const registrationBox = document.getElementById('registrationBox');
 
         function escapeHtml(value) {
             return String(value ?? '')
@@ -1004,699 +1208,295 @@
         }
 
         function normalizePhone(value) {
-            return String(value || '')
-                .replace(/\D/g, '');
+            return String(value || '').replace(/\D/g, '');
         }
 
         function normalizePersonText(value) {
-            return String(value || '')
-                .trim()
-                .replace(/\s+/g, ' ');
+            return String(value || '').trim().replace(/\s+/g, ' ');
         }
 
-        function showMessage(
-            element,
-            text,
-            type = 'info'
-        ) {
+        function showMessage(element, text, type = 'info') {
             element.textContent = text;
-            element.className =
-                `portal-message ${type}`;
+            element.className = `portal-message ${type}`;
         }
 
         function clearMessages() {
-            showMessage(
-                accountMessage,
-                '',
-                'info'
-            );
+            showMessage(accountMessage, '', 'info');
+            showMessage(eventsMessage, '', 'info');
+            showMessage(inscriptionsMessage, '', 'info');
+        }
 
-            showMessage(
-                eventsMessage,
-                '',
-                'info'
-            );
-
-            showMessage(
-                inscriptionsMessage,
-                '',
-                'info'
-            );
+        function clearSensitiveFields() {
+            [
+                'loginPassword',
+                'registerPassword',
+                'registerPasswordConfirm',
+                'newPassword',
+                'newPasswordConfirm'
+            ].forEach(function (id) {
+                const field = document.getElementById(id);
+                if (field) field.value = '';
+            });
         }
 
         function getRegisterRedirectUrl() {
-            return new URL(
-                './registro.html',
-                window.location.href
-            ).href;
+            return new URL('./registro.html', window.location.href).href;
         }
 
         function getDaysInMonth(month) {
-            const monthNumber =
-                Number(month);
-
-            if (
-                !Number.isInteger(monthNumber) ||
-                monthNumber < 1 ||
-                monthNumber > 12
-            ) {
+            const monthNumber = Number(month);
+            if (!Number.isInteger(monthNumber) || monthNumber < 1 || monthNumber > 12) {
                 return 0;
             }
-
-            return new Date(
-                2024,
-                monthNumber,
-                0
-            ).getDate();
+            return new Date(2024, monthNumber, 0).getDate();
         }
 
         function isValidBirthday(day, month) {
-            const dayNumber =
-                Number(day);
-
-            const monthNumber =
-                Number(month);
-
-            if (
-                !Number.isInteger(dayNumber) ||
-                !Number.isInteger(monthNumber)
-            ) {
-                return false;
-            }
-
-            const maximumDay =
-                getDaysInMonth(monthNumber);
-
-            return (
-                maximumDay > 0 &&
-                dayNumber >= 1 &&
-                dayNumber <= maximumDay
-            );
+            const dayNumber = Number(day);
+            const monthNumber = Number(month);
+            const maximumDay = getDaysInMonth(monthNumber);
+            return Number.isInteger(dayNumber)
+                && Number.isInteger(monthNumber)
+                && maximumDay > 0
+                && dayNumber >= 1
+                && dayNumber <= maximumDay;
         }
 
         function showAuthView(viewId) {
-            document
-                .querySelectorAll('.auth-view')
-                .forEach(function (view) {
-                    view.classList.remove('active');
-                });
-
-            const selectedView =
-                document.getElementById(viewId);
-
-            if (selectedView) {
-                selectedView.classList.add('active');
-            }
-
-            showMessage(
-                accountMessage,
-                '',
-                'info'
-            );
+            document.querySelectorAll('.auth-view').forEach(function (view) {
+                view.classList.remove('active');
+            });
+            const selectedView = document.getElementById(viewId);
+            if (selectedView) selectedView.classList.add('active');
+            showMessage(accountMessage, '', 'info');
         }
 
         function changePortalSection(sectionName) {
-            if (
-                !currentUser &&
-                sectionName !== 'cuenta'
-            ) {
+            if (!currentUser && sectionName !== 'cuenta') {
                 sectionName = 'cuenta';
-
-                showMessage(
-                    accountMessage,
-                    'Inicia sesión para consultar esta sección.',
-                    'error'
-                );
+                showMessage(accountMessage, 'Inicia sesión para consultar esta sección.', 'error');
             }
 
-            document
-                .querySelectorAll('.portal-section')
-                .forEach(function (section) {
-                    section.classList.remove('active');
-                });
+            document.querySelectorAll('.portal-section').forEach(function (section) {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('nav .nav-link').forEach(function (link) {
+                link.classList.remove('active');
+            });
 
-            document
-                .querySelectorAll('nav .nav-link')
-                .forEach(function (link) {
-                    link.classList.remove('active');
-                });
+            document.getElementById(`section-${sectionName}`)?.classList.add('active');
+            document.querySelector(`[data-portal-target="${sectionName}"]`)?.classList.add('active');
 
-            const section =
-                document.getElementById(
-                    `section-${sectionName}`
-                );
-
-            const link =
-                document.querySelector(
-                    `[data-portal-target="${sectionName}"]`
-                );
-
-            if (section) {
-                section.classList.add('active');
-            }
-
-            if (link) {
-                link.classList.add('active');
-            }
-
-            if (sectionName === 'eventos') {
-                loadEvents();
-            }
-
-            if (sectionName === 'inscripciones') {
-                loadRegistrations();
-            }
+            if (sectionName === 'eventos') loadEvents();
+            if (sectionName === 'inscripciones') loadRegistrations();
         }
 
         async function signUp(event) {
             event.preventDefault();
+            const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+            const phone = normalizePhone(document.getElementById('registerPhone').value);
+            const password = document.getElementById('registerPassword').value;
+            const confirmation = document.getElementById('registerPasswordConfirm').value;
 
-            const email =
-                document
-                    .getElementById('registerEmail')
-                    .value
-                    .trim()
-                    .toLowerCase();
+            if (!email) return showMessage(accountMessage, 'Escribe tu correo electrónico.', 'error');
+            if (phone.length < 10) return showMessage(accountMessage, 'Escribe un teléfono válido de al menos 10 dígitos.', 'error');
+            if (password.length < 8) return showMessage(accountMessage, 'La contraseña debe tener al menos 8 caracteres.', 'error');
+            if (password !== confirmation) return showMessage(accountMessage, 'Las contraseñas no coinciden.', 'error');
 
-            const phone =
-                normalizePhone(
-                    document
-                        .getElementById('registerPhone')
-                        .value
-                );
-
-            const password =
-                document
-                    .getElementById('registerPassword')
-                    .value;
-
-            const passwordConfirm =
-                document
-                    .getElementById(
-                        'registerPasswordConfirm'
-                    )
-                    .value;
-
-            if (!email) {
-                showMessage(
-                    accountMessage,
-                    'Escribe tu correo electrónico.',
-                    'error'
-                );
-
-                return;
-            }
-
-            if (phone.length < 10) {
-                showMessage(
-                    accountMessage,
-                    'Escribe un teléfono válido de al menos 10 dígitos.',
-                    'error'
-                );
-
-                return;
-            }
-
-            if (password.length < 8) {
-                showMessage(
-                    accountMessage,
-                    'La contraseña debe tener al menos 8 caracteres.',
-                    'error'
-                );
-
-                return;
-            }
-
-            if (password !== passwordConfirm) {
-                showMessage(
-                    accountMessage,
-                    'Las contraseñas no coinciden.',
-                    'error'
-                );
-
-                return;
-            }
-
-            localStorage.setItem(
-                PENDING_PHONE_KEY,
-                phone
-            );
-
-            const registerBtn =
-                document.getElementById('registerBtn');
-
-            registerBtn.disabled = true;
-
-            showMessage(
-                accountMessage,
-                'Creando cuenta...',
-                'info'
-            );
+            localStorage.setItem(PENDING_PHONE_KEY, phone);
+            const button = document.getElementById('registerBtn');
+            button.disabled = true;
+            showMessage(accountMessage, 'Creando cuenta...', 'info');
 
             try {
-                const {
-                    data,
-                    error
-                } = await supabaseClient.auth.signUp({
+                const { data, error } = await supabaseClient.auth.signUp({
                     email,
                     password,
-                    options: {
-                        emailRedirectTo:
-                            getRegisterRedirectUrl()
-                    }
+                    options: { emailRedirectTo: getRegisterRedirectUrl() }
                 });
-
-                if (error) {
-                    throw error;
-                }
-
+                if (error) throw error;
                 if (data.session) {
-                    await initializeAuthenticatedUser(
-                        data.session.user
-                    );
-
+                    await initializeAuthenticatedUser(data.session.user);
                     return;
                 }
-
-                document
-                    .getElementById('loginEmail')
-                    .value =
-                    email;
-
+                document.getElementById('loginEmail').value = email;
                 showAuthView('loginView');
-
-                showMessage(
-                    accountMessage,
-                    'Cuenta creada. Revisa tu correo, confirma la dirección y después inicia sesión.',
-                    'success'
-                );
-
+                showMessage(accountMessage, 'Cuenta creada. Revisa tu correo, confirma la dirección y después inicia sesión.', 'success');
             } catch (error) {
                 console.error(error);
-
-                showMessage(
-                    accountMessage,
-                    `No se pudo crear la cuenta: ${error.message}`,
-                    'error'
-                );
-
+                showMessage(accountMessage, `No se pudo crear la cuenta: ${error.message}`, 'error');
             } finally {
-                registerBtn.disabled = false;
+                document.getElementById('registerPassword').value = '';
+                document.getElementById('registerPasswordConfirm').value = '';
+                button.disabled = false;
             }
         }
 
         async function signIn(event) {
             event.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            if (!email) return showMessage(accountMessage, 'Escribe tu correo electrónico.', 'error');
+            if (!password) return showMessage(accountMessage, 'Escribe tu contraseña.', 'error');
 
-            const email =
-                document
-                    .getElementById('loginEmail')
-                    .value
-                    .trim()
-                    .toLowerCase();
-
-            const password =
-                document
-                    .getElementById('loginPassword')
-                    .value;
-
-            if (!email) {
-                showMessage(
-                    accountMessage,
-                    'Escribe tu correo electrónico.',
-                    'error'
-                );
-
-                return;
-            }
-
-            if (!password) {
-                showMessage(
-                    accountMessage,
-                    'Escribe tu contraseña.',
-                    'error'
-                );
-
-                return;
-            }
-
-            const loginBtn =
-                document.getElementById('loginBtn');
-
-            loginBtn.disabled = true;
-
-            showMessage(
-                accountMessage,
-                'Iniciando sesión...',
-                'info'
-            );
+            const button = document.getElementById('loginBtn');
+            button.disabled = true;
+            showMessage(accountMessage, 'Iniciando sesión...', 'info');
 
             try {
-                const {
-                    data,
-                    error
-                } = await supabaseClient
-                    .auth
-                    .signInWithPassword({
-                        email,
-                        password
-                    });
-
-                if (error) {
-                    throw error;
-                }
-
-                await initializeAuthenticatedUser(
-                    data.user
-                );
-
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                await initializeAuthenticatedUser(data.user);
             } catch (error) {
                 console.error(error);
-
-                showMessage(
-                    accountMessage,
-                    `No se pudo iniciar sesión: ${error.message}`,
-                    'error'
-                );
-
+                showMessage(accountMessage, `No se pudo iniciar sesión: ${error.message}`, 'error');
             } finally {
-                loginBtn.disabled = false;
+                document.getElementById('loginPassword').value = '';
+                button.disabled = false;
             }
         }
 
         async function sendPasswordRecovery(event) {
             event.preventDefault();
+            const email = document.getElementById('recoveryEmail').value.trim().toLowerCase();
+            if (!email) return showMessage(accountMessage, 'Escribe tu correo electrónico.', 'error');
 
-            const email =
-                document
-                    .getElementById('recoveryEmail')
-                    .value
-                    .trim()
-                    .toLowerCase();
-
-            if (!email) {
-                showMessage(
-                    accountMessage,
-                    'Escribe tu correo electrónico.',
-                    'error'
-                );
-
-                return;
-            }
-
-            const recoveryBtn =
-                document.getElementById('recoveryBtn');
-
-            recoveryBtn.disabled = true;
-
-            showMessage(
-                accountMessage,
-                'Enviando recuperación...',
-                'info'
-            );
-
-            try {
-                const {
-                    error
-                } = await supabaseClient
-                    .auth
-                    .resetPasswordForEmail(
-                        email,
-                        {
-                            redirectTo:
-                                getRegisterRedirectUrl()
-                        }
-                    );
-
-                if (error) {
-                    throw error;
-                }
-
-                showMessage(
-                    accountMessage,
-                    'Revisa tu correo para establecer una nueva contraseña.',
-                    'success'
-                );
-
-            } catch (error) {
-                console.error(error);
-
-                showMessage(
-                    accountMessage,
-                    `No se pudo enviar la recuperación: ${error.message}`,
-                    'error'
-                );
-
-            } finally {
-                recoveryBtn.disabled = false;
-            }
-        }
-
-        async function updatePassword(event) {
-            event.preventDefault();
-
-            const password =
-                document
-                    .getElementById('newPassword')
-                    .value;
-
-            const confirmation =
-                document
-                    .getElementById(
-                        'newPasswordConfirm'
-                    )
-                    .value;
-
-            if (password.length < 8) {
-                showMessage(
-                    accountMessage,
-                    'La contraseña debe tener al menos 8 caracteres.',
-                    'error'
-                );
-
-                return;
-            }
-
-            if (password !== confirmation) {
-                showMessage(
-                    accountMessage,
-                    'Las contraseñas no coinciden.',
-                    'error'
-                );
-
-                return;
-            }
-
-            const button =
-                document.getElementById(
-                    'newPasswordBtn'
-                );
-
+            const button = document.getElementById('recoveryBtn');
             button.disabled = true;
+            showMessage(accountMessage, 'Enviando recuperación...', 'info');
 
             try {
-                const {
-                    error
-                } = await supabaseClient
-                    .auth
-                    .updateUser({
-                        password
-                    });
-
-                if (error) {
-                    throw error;
-                }
-
-                recoveryMode = false;
-
-                const {
-                    data
-                } = await supabaseClient
-                    .auth
-                    .getSession();
-
-                if (data.session) {
-                    await initializeAuthenticatedUser(
-                        data.session.user
-                    );
-                } else {
-                    showAuthView('loginView');
-
-                    showMessage(
-                        accountMessage,
-                        'Contraseña guardada. Ya puedes iniciar sesión.',
-                        'success'
-                    );
-                }
-
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo: getRegisterRedirectUrl()
+                });
+                if (error) throw error;
+                showMessage(accountMessage, 'Revisa tu correo para establecer una nueva contraseña.', 'success');
             } catch (error) {
                 console.error(error);
-
-                showMessage(
-                    accountMessage,
-                    `No se pudo cambiar la contraseña: ${error.message}`,
-                    'error'
-                );
-
+                showMessage(accountMessage, `No se pudo enviar la recuperación: ${error.message}`, 'error');
             } finally {
                 button.disabled = false;
             }
         }
 
-        async function linkExistingPerson(phone) {
-            const {
-                data,
-                error
-            } = await supabaseClient
-                .rpc(
-                    'vincular_persona_existente',
-                    {
-                        p_telefono:
-                            phone
-                    }
-                );
+        async function updatePassword(event) {
+            event.preventDefault();
+            const password = document.getElementById('newPassword').value;
+            const confirmation = document.getElementById('newPasswordConfirm').value;
+            if (password.length < 8) return showMessage(accountMessage, 'La contraseña debe tener al menos 8 caracteres.', 'error');
+            if (password !== confirmation) return showMessage(accountMessage, 'Las contraseñas no coinciden.', 'error');
 
+            const button = document.getElementById('newPasswordBtn');
+            button.disabled = true;
+            try {
+                const { error } = await supabaseClient.auth.updateUser({ password });
+                if (error) throw error;
+                recoveryMode = false;
+                const { data } = await supabaseClient.auth.getSession();
+                if (data.session) {
+                    await initializeAuthenticatedUser(data.session.user);
+                } else {
+                    showAuthView('loginView');
+                    showMessage(accountMessage, 'Contraseña guardada. Ya puedes iniciar sesión.', 'success');
+                }
+            } catch (error) {
+                console.error(error);
+                showMessage(accountMessage, `No se pudo cambiar la contraseña: ${error.message}`, 'error');
+            } finally {
+                document.getElementById('newPassword').value = '';
+                document.getElementById('newPasswordConfirm').value = '';
+                button.disabled = false;
+            }
+        }
+
+        async function linkExistingPerson(phone) {
+            const { data, error } = await supabaseClient.rpc('vincular_persona_existente', {
+                p_telefono: phone
+            });
             if (error) {
                 console.error(error);
                 return false;
             }
-
             return Boolean(data);
         }
 
         async function loadPerson() {
-            const {
-                data,
-                error
-            } = await supabaseClient
+            const { data, error } = await supabaseClient
                 .from('personas')
                 .select('*')
-                .eq(
-                    'user_id',
-                    currentUser.id
-                )
+                .eq('user_id', currentUser.id)
                 .maybeSingle();
-
             if (error) {
                 console.error(error);
-
-                showMessage(
-                    accountMessage,
-                    `No se pudo cargar el perfil: ${error.message}`,
-                    'error'
-                );
-
+                showMessage(accountMessage, `No se pudo cargar el perfil: ${error.message}`, 'error');
                 return null;
             }
-
             return data || null;
         }
 
+        function updateWelcomeCard(person) {
+            if (!currentUser) {
+                welcomeCard.classList.remove('visible');
+                return;
+            }
+
+            const name = normalizePersonText(person?.nombre);
+            const lastName = normalizePersonText(person?.apellido);
+            const fullName = [name, lastName].filter(Boolean).join(' ');
+            const identity = fullName || currentUser.email || 'Cuenta JuegAgs';
+
+            welcomeEmail.textContent = currentUser.email || 'Correo no disponible';
+            accountInfo.replaceChildren();
+            const dot = document.createElement('span');
+            dot.className = 'session-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            accountInfo.appendChild(dot);
+            accountInfo.append(`Sesión activa · ${identity}`);
+
+            if (fullName) {
+                welcomeTitle.textContent = `¡Hola, ${fullName}! 👋`;
+                welcomeMessage.textContent = 'Tu perfil está completo y ya puedes inscribirte a los eventos disponibles.';
+            } else {
+                welcomeTitle.textContent = '¡Bienvenido a JuegAgs! 👋';
+                welcomeMessage.textContent = 'Tu sesión está activa. Completa tu perfil para poder inscribirte a los eventos.';
+            }
+            welcomeCard.classList.add('visible');
+        }
+
         function fillProfile(person) {
-            document
-                .getElementById('profileName')
-                .value =
-                person
-                    ? person.nombre || ''
-                    : '';
-
-            document
-                .getElementById('profileLastName')
-                .value =
-                person
-                    ? person.apellido || ''
-                    : '';
-
-            document
-                .getElementById('profilePhone')
-                .value =
-                person
-                    ? person.telefono || ''
-                    : localStorage.getItem(
-                        PENDING_PHONE_KEY
-                    ) || '';
-
-            document
-                .getElementById('profileEmail')
-                .value =
-                currentUser.email || '';
-
-            document
-                .getElementById('profileBirthDay')
-                .value =
-                person
-                    ? person.dia_cumple || ''
-                    : '';
-
-            document
-                .getElementById('profileBirthMonth')
-                .value =
-                person
-                    ? person.mes_cumple || ''
-                    : '';
-
-            document
-                .getElementById('profileStatus')
-                .textContent =
-                person
-                    ? 'Perfil encontrado. Puedes corregir los datos si es necesario.'
-                    : 'Completa tu nombre, apellido y demás datos antes de inscribirte a un evento.';
+            document.getElementById('profileName').value = person?.nombre || '';
+            document.getElementById('profileLastName').value = person?.apellido || '';
+            document.getElementById('profilePhone').value = person?.telefono || localStorage.getItem(PENDING_PHONE_KEY) || '';
+            document.getElementById('profileEmail').value = currentUser?.email || '';
+            document.getElementById('profileBirthDay').value = person?.dia_cumple || '';
+            document.getElementById('profileBirthMonth').value = person?.mes_cumple || '';
+            document.getElementById('profileStatus').textContent = person
+                ? 'Perfil encontrado. Puedes corregir los datos si es necesario.'
+                : 'Completa tu nombre, apellido y demás datos antes de inscribirte a un evento.';
+            updateWelcomeCard(person);
         }
 
         async function initializeAuthenticatedUser(user) {
-            if (!user) {
-                return;
-            }
-
-            if (initializingUserId === user.id) {
-                return;
-            }
-
+            if (!user || initializingUserId === user.id) return;
             initializingUserId = user.id;
-
             try {
                 currentUser = user;
-
                 clearMessages();
-
                 authPanel.classList.add('hidden');
                 profilePanel.classList.remove('hidden');
                 accountBar.classList.add('visible');
 
-                accountInfo.textContent =
-                    user.email ||
-                    'Sesión iniciada';
-
-                let person =
-                    await loadPerson();
-
-                const pendingPhone =
-                    localStorage.getItem(
-                        PENDING_PHONE_KEY
-                    );
-
+                let person = await loadPerson();
+                const pendingPhone = localStorage.getItem(PENDING_PHONE_KEY);
                 if (!person && pendingPhone) {
-                    await linkExistingPerson(
-                        pendingPhone
-                    );
-
-                    person =
-                        await loadPerson();
+                    await linkExistingPerson(pendingPhone);
+                    person = await loadPerson();
                 }
-
                 currentPerson = person;
-
-                if (person) {
-                    localStorage.removeItem(
-                        PENDING_PHONE_KEY
-                    );
-                }
-
+                if (person) localStorage.removeItem(PENDING_PHONE_KEY);
                 fillProfile(person);
-
                 await loadEvents();
                 await loadRegistrations();
-
             } finally {
                 initializingUserId = null;
             }
@@ -1704,404 +1504,128 @@
 
         async function saveProfile(event) {
             event.preventDefault();
-
-            const name =
-                normalizePersonText(
-                    document
-                        .getElementById('profileName')
-                        .value
-                );
-
-            const lastName =
-                normalizePersonText(
-                    document
-                        .getElementById('profileLastName')
-                        .value
-                );
-
-            const phone =
-                normalizePhone(
-                    document
-                        .getElementById('profilePhone')
-                        .value
-                );
-
-            const day =
-                Number(
-                    document
-                        .getElementById('profileBirthDay')
-                        .value
-                );
-
-            const month =
-                Number(
-                    document
-                        .getElementById('profileBirthMonth')
-                        .value
-                );
+            const name = normalizePersonText(document.getElementById('profileName').value);
+            const lastName = normalizePersonText(document.getElementById('profileLastName').value);
+            const phone = normalizePhone(document.getElementById('profilePhone').value);
+            const day = Number(document.getElementById('profileBirthDay').value);
+            const month = Number(document.getElementById('profileBirthMonth').value);
 
             if (name.length < 2) {
-                showMessage(
-                    accountMessage,
-                    'Escribe un nombre válido de al menos dos caracteres.',
-                    'error'
-                );
-
-                document
-                    .getElementById('profileName')
-                    .focus();
-
-                return;
+                document.getElementById('profileName').focus();
+                return showMessage(accountMessage, 'Escribe un nombre válido de al menos dos caracteres.', 'error');
             }
-
             if (lastName.length < 2) {
-                showMessage(
-                    accountMessage,
-                    'Escribe un apellido válido de al menos dos caracteres.',
-                    'error'
-                );
-
-                document
-                    .getElementById('profileLastName')
-                    .focus();
-
-                return;
+                document.getElementById('profileLastName').focus();
+                return showMessage(accountMessage, 'Escribe un apellido válido de al menos dos caracteres.', 'error');
             }
+            if (phone.length < 10) return showMessage(accountMessage, 'Escribe un teléfono válido de al menos 10 dígitos.', 'error');
+            if (!isValidBirthday(day, month)) return showMessage(accountMessage, 'Selecciona un día y un mes de cumpleaños válidos.', 'error');
 
-            if (phone.length < 10) {
-                showMessage(
-                    accountMessage,
-                    'Escribe un teléfono válido de al menos 10 dígitos.',
-                    'error'
-                );
-
-                return;
-            }
-
-            if (!isValidBirthday(day, month)) {
-                showMessage(
-                    accountMessage,
-                    'Selecciona un día y un mes de cumpleaños válidos.',
-                    'error'
-                );
-
-                return;
-            }
-
-            const saveButton =
-                document.getElementById(
-                    'saveProfileBtn'
-                );
-
-            saveButton.disabled = true;
-
-            showMessage(
-                accountMessage,
-                'Guardando perfil...',
-                'info'
-            );
+            const button = document.getElementById('saveProfileBtn');
+            button.disabled = true;
+            showMessage(accountMessage, 'Guardando perfil...', 'info');
 
             try {
-                if (!currentPerson) {
-                    const linked =
-                        await linkExistingPerson(
-                            phone
-                        );
-
-                    if (linked) {
-                        currentPerson =
-                            await loadPerson();
-                    }
+                if (!currentPerson && await linkExistingPerson(phone)) {
+                    currentPerson = await loadPerson();
                 }
-
                 const payload = {
-                    user_id:
-                        currentUser.id,
-                    nombre:
-                        name,
-                    apellido:
-                        lastName,
-                    telefono:
-                        phone,
-                    correo:
-                        currentUser.email,
-                    dia_cumple:
-                        day,
-                    mes_cumple:
-                        month
+                    user_id: currentUser.id,
+                    nombre: name,
+                    apellido: lastName,
+                    telefono: phone,
+                    correo: currentUser.email,
+                    dia_cumple: day,
+                    mes_cumple: month
                 };
-
-                let result;
-
-                if (currentPerson) {
-                    result =
-                        await supabaseClient
-                            .from('personas')
-                            .update(payload)
-                            .eq(
-                                'id',
-                                currentPerson.id
-                            )
-                            .select()
-                            .single();
-                } else {
-                    result =
-                        await supabaseClient
-                            .from('personas')
-                            .insert(payload)
-                            .select()
-                            .single();
-                }
-
-                if (result.error) {
-                    throw result.error;
-                }
-
-                currentPerson =
-                    result.data;
-
-                localStorage.removeItem(
-                    PENDING_PHONE_KEY
-                );
-
-                fillProfile(
-                    currentPerson
-                );
-
-                showMessage(
-                    accountMessage,
-                    'Perfil guardado correctamente.',
-                    'success'
-                );
-
+                const result = currentPerson
+                    ? await supabaseClient.from('personas').update(payload).eq('id', currentPerson.id).select().single()
+                    : await supabaseClient.from('personas').insert(payload).select().single();
+                if (result.error) throw result.error;
+                currentPerson = result.data;
+                localStorage.removeItem(PENDING_PHONE_KEY);
+                fillProfile(currentPerson);
+                showMessage(accountMessage, 'Perfil guardado correctamente.', 'success');
                 await loadEvents();
                 await loadRegistrations();
-
             } catch (error) {
                 console.error(error);
-
-                showMessage(
-                    accountMessage,
-                    `No se pudo guardar el perfil: ${error.message}`,
-                    'error'
-                );
-
+                showMessage(accountMessage, `No se pudo guardar el perfil: ${error.message}`, 'error');
             } finally {
-                saveButton.disabled = false;
+                button.disabled = false;
             }
         }
 
         async function loadEvents() {
-            if (!currentUser) {
-                return;
-            }
-
-            const {
-                data,
-                error
-            } = await supabaseClient
+            if (!currentUser) return;
+            const { data, error } = await supabaseClient
                 .from('eventos')
                 .select('*')
                 .eq('activo', true)
-                .order(
-                    'id',
-                    {
-                        ascending: true
-                    }
-                );
-
+                .order('id', { ascending: true });
             if (error) {
                 console.error(error);
-
-                showMessage(
-                    eventsMessage,
-                    `No se pudieron cargar los eventos: ${error.message}`,
-                    'error'
-                );
-
+                showMessage(eventsMessage, `No se pudieron cargar los eventos: ${error.message}`, 'error');
                 return;
             }
-
             activeEvents = data || [];
-
             renderEvents();
         }
 
         function getRegistrationForEvent(eventId) {
-            return userRegistrations.find(
-                function (registration) {
-                    return (
-                        String(
-                            registration.evento_id
-                        ) ===
-                        String(eventId)
-                    );
-                }
-            );
+            return userRegistrations.find(function (registration) {
+                return String(registration.evento_id) === String(eventId);
+            });
         }
 
         function renderEvents() {
             eventsGrid.innerHTML = '';
-
             if (!currentPerson) {
-                eventsGrid.innerHTML = `
-                    <div class="empty-state">
-                        <h3>Completa tu perfil</h3>
-
-                        <p>
-                            Guarda primero tus datos personales
-                            para poder inscribirte a eventos.
-                        </p>
-                    </div>
-                `;
-
+                eventsGrid.innerHTML = '<div class="empty-state"><h3>Completa tu perfil</h3><p>Guarda primero tus datos personales para poder inscribirte a eventos.</p></div>';
                 return;
             }
-
             if (!activeEvents.length) {
-                eventsGrid.innerHTML = `
-                    <div class="empty-state">
-                        <h3>No hay eventos disponibles</h3>
-
-                        <p>
-                            Vuelve a consultar más adelante.
-                        </p>
-                    </div>
-                `;
-
+                eventsGrid.innerHTML = '<div class="empty-state"><h3>No hay eventos disponibles</h3><p>Vuelve a consultar más adelante.</p></div>';
                 return;
             }
 
             activeEvents.forEach(function (event) {
-                const registration =
-                    getRegistrationForEvent(
-                        event.id
-                    );
-
-                const card =
-                    document.createElement(
-                        'article'
-                    );
-
-                card.className =
-                    'event-card';
-
+                const registration = getRegistrationForEvent(event.id);
+                const card = document.createElement('article');
+                card.className = 'event-card';
                 card.innerHTML = `
-                    ${
-                        registration
-                            ? `
-                                <span class="registration-badge">
-                                    Ya estás inscrito
-                                </span>
-                            `
-                            : `
-                                <span class="event-status">
-                                    Inscripciones abiertas
-                                </span>
-                            `
-                    }
-
-                    <h3>
-                        ${escapeHtml(event.titulo)}
-                    </h3>
-
-                    <p>
-                        <strong>Temática:</strong>
-                        ${escapeHtml(
-                            event.tematica ||
-                            'Por confirmar'
-                        )}
-                    </p>
-
-                    <p>
-                        <strong>Fecha:</strong>
-                        ${escapeHtml(
-                            event.fecha ||
-                            'Por confirmar'
-                        )}
-                    </p>
-
-                    <p>
-                        <strong>Horario:</strong>
-                        ${escapeHtml(
-                            event.horario ||
-                            'Por confirmar'
-                        )}
-                    </p>
-
-                    <p>
-                        <strong>Aportación:</strong>
-                        ${escapeHtml(
-                            event.aportacion ||
-                            'Por confirmar'
-                        )}
-                    </p>
-
-                    <p>
-                        <strong>Cupo máximo:</strong>
-                        ${escapeHtml(
-                            event.cupo_maximo ??
-                            'Sin límite indicado'
-                        )}
-                    </p>
-
-                    <p class="event-description">
-                        ${escapeHtml(
-                            event.descripcion ||
-                            ''
-                        )}
-                    </p>
-
-                    <button
-                        type="button"
-                        class="ui-button card-button event-register-button"
-                        data-event-id="${escapeHtml(event.id)}">
-
-                        ${
-                            registration
-                                ? 'Actualizar inscripción'
-                                : 'Inscribirme'
-                        }
-
-                    </button>
-                `;
-
+                    ${registration
+                        ? '<span class="registration-badge">Ya estás inscrito</span>'
+                        : '<span class="event-status">Inscripciones abiertas</span>'}
+                    <h3>${escapeHtml(event.titulo)}</h3>
+                    <p><strong>Temática:</strong> ${escapeHtml(event.tematica || 'Por confirmar')}</p>
+                    <p><strong>Fecha:</strong> ${escapeHtml(event.fecha || 'Por confirmar')}</p>
+                    <p><strong>Horario:</strong> ${escapeHtml(event.horario || 'Por confirmar')}</p>
+                    <p><strong>Aportación:</strong> ${escapeHtml(event.aportacion || 'Por confirmar')}</p>
+                    <p><strong>Cupo máximo:</strong> ${escapeHtml(event.cupo_maximo ?? 'Sin límite indicado')}</p>
+                    <p class="event-description">${escapeHtml(event.descripcion || '')}</p>
+                    <button type="button" class="ui-button card-button event-register-button" data-event-id="${escapeHtml(event.id)}">
+                        ${registration ? 'Actualizar inscripción' : 'Inscribirme'}
+                    </button>`;
                 eventsGrid.appendChild(card);
             });
 
-            document
-                .querySelectorAll(
-                    '.event-register-button'
-                )
-                .forEach(function (button) {
-                    button.addEventListener(
-                        'click',
-                        function () {
-                            openRegistrationForm(
-                                button.dataset.eventId
-                            );
-                        }
-                    );
+            document.querySelectorAll('.event-register-button').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    openRegistrationForm(button.dataset.eventId);
                 });
+            });
         }
 
         async function loadRegistrations() {
-            if (
-                !currentUser ||
-                !currentPerson
-            ) {
+            if (!currentUser || !currentPerson) {
                 userRegistrations = [];
-
                 renderRegistrations();
                 renderEvents();
-
                 return;
             }
 
-            const {
-                data,
-                error
-            } = await supabaseClient
+            const { data, error } = await supabaseClient
                 .from('registros_eventos')
                 .select(`
                     id,
@@ -2111,511 +1635,126 @@
                     ninos,
                     comprobante_url,
                     creado_en,
-                    eventos (
-                        id,
-                        titulo,
-                        fecha,
-                        horario,
-                        activo
-                    )
+                    eventos (id, titulo, fecha, horario, activo)
                 `)
-                .eq(
-                    'persona_id',
-                    currentPerson.id
-                )
-                .order(
-                    'creado_en',
-                    {
-                        ascending: false
-                    }
-                );
-
+                .eq('persona_id', currentPerson.id)
+                .order('creado_en', { ascending: false });
             if (error) {
                 console.error(error);
-
-                showMessage(
-                    inscriptionsMessage,
-                    `No se pudieron cargar las inscripciones: ${error.message}`,
-                    'error'
-                );
-
+                showMessage(inscriptionsMessage, `No se pudieron cargar las inscripciones: ${error.message}`, 'error');
                 return;
             }
-
             userRegistrations = data || [];
-
             renderRegistrations();
             renderEvents();
         }
 
         function renderRegistrations() {
             inscriptionsList.innerHTML = '';
-
             if (!currentPerson) {
-                inscriptionsList.innerHTML = `
-                    <div class="empty-state">
-                        <h3>Completa tu perfil</h3>
-
-                        <p>
-                            Cuando guardes tu perfil,
-                            aquí aparecerán tus inscripciones.
-                        </p>
-                    </div>
-                `;
-
+                inscriptionsList.innerHTML = '<div class="empty-state"><h3>Completa tu perfil</h3><p>Cuando guardes tu perfil, aquí aparecerán tus inscripciones.</p></div>';
                 return;
             }
-
             if (!userRegistrations.length) {
-                inscriptionsList.innerHTML = `
-                    <div class="empty-state">
-                        <h3>Aún no tienes inscripciones</h3>
-
-                        <p>
-                            Consulta los eventos disponibles
-                            y selecciona uno para inscribirte.
-                        </p>
-                    </div>
-                `;
-
+                inscriptionsList.innerHTML = '<div class="empty-state"><h3>Aún no tienes inscripciones</h3><p>Consulta los eventos disponibles y selecciona uno para inscribirte.</p></div>';
                 return;
             }
 
-            userRegistrations.forEach(
-                function (registration) {
-                    const event =
-                        registration.eventos || {};
-
-                    const item =
-                        document.createElement(
-                            'article'
-                        );
-
-                    item.className =
-                        'inscription-item';
-
-                    item.innerHTML = `
-                        <h4>
-                            ${escapeHtml(
-                                event.titulo ||
-                                'Evento'
-                            )}
-                        </h4>
-
-                        <p>
-                            <strong>Fecha:</strong>
-                            ${escapeHtml(
-                                event.fecha ||
-                                'Por confirmar'
-                            )}
-                        </p>
-
-                        <p>
-                            <strong>Horario:</strong>
-                            ${escapeHtml(
-                                event.horario ||
-                                'Por confirmar'
-                            )}
-                        </p>
-
-                        <p>
-                            <strong>Niños acompañantes:</strong>
-                            ${escapeHtml(
-                                registration.ninos ??
-                                0
-                            )}
-                        </p>
-
-                        <p>
-                            <strong>Estado del evento:</strong>
-                            ${
-                                event.activo
-                                    ? 'Activo'
-                                    : 'Cerrado'
-                            }
-                        </p>
-                    `;
-
-                    inscriptionsList.appendChild(
-                        item
-                    );
-                }
-            );
+            userRegistrations.forEach(function (registration) {
+                const event = registration.eventos || {};
+                const item = document.createElement('article');
+                item.className = 'inscription-item';
+                item.innerHTML = `
+                    <h4>${escapeHtml(event.titulo || 'Evento')}</h4>
+                    <p><strong>Fecha:</strong> ${escapeHtml(event.fecha || 'Por confirmar')}</p>
+                    <p><strong>Horario:</strong> ${escapeHtml(event.horario || 'Por confirmar')}</p>
+                    <p><strong>Niños acompañantes:</strong> ${escapeHtml(registration.ninos ?? 0)}</p>
+                    <p><strong>Estado del evento:</strong> ${event.activo ? 'Activo' : 'Cerrado'}</p>`;
+                inscriptionsList.appendChild(item);
+            });
         }
 
         function openRegistrationForm(eventId) {
             if (!currentPerson) {
                 changePortalSection('cuenta');
-
-                showMessage(
-                    accountMessage,
-                    'Completa y guarda tu perfil antes de inscribirte.',
-                    'error'
-                );
-
+                showMessage(accountMessage, 'Completa y guarda tu perfil antes de inscribirte.', 'error');
                 return;
             }
-
-            const selectedEvent =
-                activeEvents.find(
-                    function (event) {
-                        return (
-                            String(event.id) ===
-                            String(eventId)
-                        );
-                    }
-                );
-
-            if (!selectedEvent) {
-                showMessage(
-                    eventsMessage,
-                    'El evento ya no está disponible.',
-                    'error'
-                );
-
-                return;
-            }
-
-            const registration =
-                getRegistrationForEvent(
-                    eventId
-                );
-
-            document
-                .getElementById(
-                    'registrationEventId'
-                )
-                .value =
-                selectedEvent.id;
-
-            document
-                .getElementById(
-                    'registrationTitle'
-                )
-                .textContent =
-                registration
-                    ? `Actualizar inscripción: ${selectedEvent.titulo}`
-                    : `Inscripción: ${selectedEvent.titulo}`;
-
-            document
-                .getElementById(
-                    'registrationChildren'
-                )
-                .value =
-                registration
-                    ? registration.ninos ?? 0
-                    : 0;
-
-            document
-                .getElementById(
-                    'registrationReceipt'
-                )
-                .value =
-                '';
-
-            registrationBox.classList.add(
-                'visible'
-            );
-
-            showMessage(
-                eventsMessage,
-                '',
-                'info'
-            );
-
-            registrationBox.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
+            const selectedEvent = activeEvents.find(function (event) {
+                return String(event.id) === String(eventId);
             });
+            if (!selectedEvent) return showMessage(eventsMessage, 'El evento ya no está disponible.', 'error');
+
+            const registration = getRegistrationForEvent(eventId);
+            document.getElementById('registrationEventId').value = selectedEvent.id;
+            document.getElementById('registrationTitle').textContent = registration
+                ? `Actualizar inscripción: ${selectedEvent.titulo}`
+                : `Inscripción: ${selectedEvent.titulo}`;
+            document.getElementById('registrationChildren').value = registration ? registration.ninos ?? 0 : 0;
+            document.getElementById('registrationReceipt').value = '';
+            registrationBox.classList.add('visible');
+            showMessage(eventsMessage, '', 'info');
+            registrationBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        async function uploadReceipt(
-            file,
-            eventId
-        ) {
-            if (!file) {
-                return null;
-            }
+        async function uploadReceipt(file, eventId) {
+            if (!file) return null;
+            const maximumSize = 5 * 1024 * 1024;
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+            const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+            if (file.size > maximumSize) throw new Error('El comprobante supera el límite de 5 MB.');
+            if (!allowedTypes.includes(file.type)) throw new Error('El formato del comprobante no está permitido.');
+            const extension = file.name.split('.').pop().toLowerCase();
+            if (!allowedExtensions.includes(extension)) throw new Error('La extensión del comprobante no está permitida.');
 
-            const maximumSize =
-                5 * 1024 * 1024;
-
-            const allowedTypes = [
-                'image/jpeg',
-                'image/png',
-                'image/webp',
-                'application/pdf'
-            ];
-
-            const allowedExtensions = [
-                'jpg',
-                'jpeg',
-                'png',
-                'webp',
-                'pdf'
-            ];
-
-            if (file.size > maximumSize) {
-                throw new Error(
-                    'El comprobante supera el límite de 5 MB.'
-                );
-            }
-
-            if (
-                !allowedTypes.includes(
-                    file.type
-                )
-            ) {
-                throw new Error(
-                    'El formato del comprobante no está permitido.'
-                );
-            }
-
-            const extension =
-                file.name
-                    .split('.')
-                    .pop()
-                    .toLowerCase();
-
-            if (
-                !allowedExtensions.includes(
-                    extension
-                )
-            ) {
-                throw new Error(
-                    'La extensión del comprobante no está permitida.'
-                );
-            }
-
-            const path =
-                `${currentUser.id}/${eventId}/comprobante-${Date.now()}.${extension}`;
-
-            const {
-                error
-            } = await supabaseClient
-                .storage
+            const path = `${currentUser.id}/${eventId}/comprobante-${Date.now()}.${extension}`;
+            const { error } = await supabaseClient.storage
                 .from('comprobantes-eventos')
-                .upload(
-                    path,
-                    file,
-                    {
-                        cacheControl: '3600',
-                        upsert: false
-                    }
-                );
-
-            if (error) {
-                throw error;
-            }
-
+                .upload(path, file, { cacheControl: '3600', upsert: false });
+            if (error) throw error;
             return path;
         }
 
         async function saveEventRegistration(event) {
             event.preventDefault();
+            if (!currentUser) return showMessage(eventsMessage, 'Tu sesión ya no está disponible. Inicia sesión nuevamente.', 'error');
+            if (!currentPerson) return showMessage(eventsMessage, 'Completa primero tu perfil.', 'error');
 
-            if (!currentUser) {
-                showMessage(
-                    eventsMessage,
-                    'Tu sesión ya no está disponible. Inicia sesión nuevamente.',
-                    'error'
-                );
+            const eventId = Number(document.getElementById('registrationEventId').value);
+            const children = Number(document.getElementById('registrationChildren').value);
+            const file = document.getElementById('registrationReceipt').files[0];
+            const selectedEvent = activeEvents.find(function (item) { return Number(item.id) === eventId; });
+            if (!Number.isInteger(eventId) || eventId < 1) return showMessage(eventsMessage, 'No se pudo identificar el evento.', 'error');
+            if (!selectedEvent) return showMessage(eventsMessage, 'El evento ya no está disponible.', 'error');
+            if (!Number.isInteger(children) || children < 0) return showMessage(eventsMessage, 'La cantidad de niños debe ser un número entero igual o mayor que cero.', 'error');
 
-                return;
-            }
+            const existing = getRegistrationForEvent(eventId);
+            if (!existing && !file) return showMessage(eventsMessage, 'Selecciona el comprobante de pago.', 'error');
 
-            if (!currentPerson) {
-                showMessage(
-                    eventsMessage,
-                    'Completa primero tu perfil.',
-                    'error'
-                );
-
-                return;
-            }
-
-            const eventId =
-                Number(
-                    document
-                        .getElementById(
-                            'registrationEventId'
-                        )
-                        .value
-                );
-
-            const children =
-                Number(
-                    document
-                        .getElementById(
-                            'registrationChildren'
-                        )
-                        .value
-                );
-
-            const file =
-                document
-                    .getElementById(
-                        'registrationReceipt'
-                    )
-                    .files[0];
-
-            if (
-                !Number.isInteger(eventId) ||
-                eventId < 1
-            ) {
-                showMessage(
-                    eventsMessage,
-                    'No se pudo identificar el evento.',
-                    'error'
-                );
-
-                return;
-            }
-
-            const selectedEvent =
-                activeEvents.find(
-                    function (eventItem) {
-                        return (
-                            Number(eventItem.id) ===
-                            eventId
-                        );
-                    }
-                );
-
-            if (!selectedEvent) {
-                showMessage(
-                    eventsMessage,
-                    'El evento ya no está disponible.',
-                    'error'
-                );
-
-                return;
-            }
-
-            if (
-                !Number.isInteger(children) ||
-                children < 0
-            ) {
-                showMessage(
-                    eventsMessage,
-                    'La cantidad de niños debe ser un número entero igual o mayor que cero.',
-                    'error'
-                );
-
-                return;
-            }
-
-            const existing =
-                getRegistrationForEvent(
-                    eventId
-                );
-
-            if (!existing && !file) {
-                showMessage(
-                    eventsMessage,
-                    'Selecciona el comprobante de pago.',
-                    'error'
-                );
-
-                return;
-            }
-
-            const button =
-                document.getElementById(
-                    'saveRegistrationBtn'
-                );
-
+            const button = document.getElementById('saveRegistrationBtn');
             button.disabled = true;
-
-            showMessage(
-                eventsMessage,
-                'Guardando inscripción...',
-                'info'
-            );
-
+            showMessage(eventsMessage, 'Guardando inscripción...', 'info');
             try {
-                let receiptPath =
-                    existing
-                        ? existing.comprobante_url
-                        : null;
-
-                if (file) {
-                    receiptPath =
-                        await uploadReceipt(
-                            file,
-                            eventId
-                        );
-                }
-
+                let receiptPath = existing ? existing.comprobante_url : null;
+                if (file) receiptPath = await uploadReceipt(file, eventId);
                 const payload = {
-                    evento_id:
-                        eventId,
-                    persona_id:
-                        currentPerson.id,
-                    primera_vez:
-                        existing
-                            ? Boolean(
-                                existing.primera_vez
-                            )
-                            : userRegistrations.length === 0,
-                    ninos:
-                        children,
-                    comprobante_url:
-                        receiptPath
+                    evento_id: eventId,
+                    persona_id: currentPerson.id,
+                    primera_vez: existing ? Boolean(existing.primera_vez) : userRegistrations.length === 0,
+                    ninos: children,
+                    comprobante_url: receiptPath
                 };
-
-                let result;
-
-                if (existing) {
-                    result =
-                        await supabaseClient
-                            .from('registros_eventos')
-                            .update(payload)
-                            .eq(
-                                'id',
-                                existing.id
-                            );
-                } else {
-                    result =
-                        await supabaseClient
-                            .from('registros_eventos')
-                            .insert(payload);
-                }
-
-                if (result.error) {
-                    throw result.error;
-                }
-
-                registrationBox.classList.remove(
-                    'visible'
-                );
-
-                document
-                    .getElementById(
-                        'registrationReceipt'
-                    )
-                    .value =
-                    '';
-
-                showMessage(
-                    eventsMessage,
-                    existing
-                        ? 'Inscripción actualizada correctamente.'
-                        : 'Inscripción realizada correctamente.',
-                    'success'
-                );
-
+                const result = existing
+                    ? await supabaseClient.from('registros_eventos').update(payload).eq('id', existing.id)
+                    : await supabaseClient.from('registros_eventos').insert(payload);
+                if (result.error) throw result.error;
+                registrationBox.classList.remove('visible');
+                document.getElementById('registrationReceipt').value = '';
+                showMessage(eventsMessage, existing ? 'Inscripción actualizada correctamente.' : 'Inscripción realizada correctamente.', 'success');
                 await loadRegistrations();
-
             } catch (error) {
                 console.error(error);
-
-                showMessage(
-                    eventsMessage,
-                    `No se pudo guardar la inscripción: ${error.message}`,
-                    'error'
-                );
-
+                showMessage(eventsMessage, `No se pudo guardar la inscripción: ${error.message}`, 'error');
             } finally {
                 button.disabled = false;
             }
@@ -2623,25 +1762,11 @@
 
         async function signOut() {
             try {
-                const {
-                    error
-                } = await supabaseClient
-                    .auth
-                    .signOut();
-
-                if (error) {
-                    throw error;
-                }
-
+                const { error } = await supabaseClient.auth.signOut();
+                if (error) throw error;
             } catch (error) {
                 console.error(error);
-
-                showMessage(
-                    accountMessage,
-                    `No se pudo cerrar la sesión: ${error.message}`,
-                    'error'
-                );
-
+                showMessage(accountMessage, `No se pudo cerrar la sesión: ${error.message}`, 'error');
                 return;
             }
 
@@ -2650,281 +1775,110 @@
             activeEvents = [];
             userRegistrations = [];
             initializingUserId = null;
-
             accountBar.classList.remove('visible');
             authPanel.classList.remove('hidden');
             profilePanel.classList.add('hidden');
+            welcomeCard.classList.remove('visible');
             registrationBox.classList.remove('visible');
-
+            clearSensitiveFields();
             clearMessages();
-
             showAuthView('loginView');
             changePortalSection('cuenta');
         }
 
         async function checkSession() {
-            const {
-                data,
-                error
-            } = await supabaseClient
-                .auth
-                .getSession();
-
+            const { data, error } = await supabaseClient.auth.getSession();
             if (error) {
                 console.error(error);
-
-                showMessage(
-                    accountMessage,
-                    'No se pudo comprobar la sesión.',
-                    'error'
-                );
-
+                showMessage(accountMessage, 'No se pudo comprobar la sesión.', 'error');
                 return;
             }
-
             if (data.session) {
-                await initializeAuthenticatedUser(
-                    data.session.user
-                );
-
+                await initializeAuthenticatedUser(data.session.user);
                 return;
             }
-
             accountBar.classList.remove('visible');
             authPanel.classList.remove('hidden');
             profilePanel.classList.add('hidden');
-
+            welcomeCard.classList.remove('visible');
             showAuthView('loginView');
         }
 
-        document
-            .querySelectorAll(
-                '[data-portal-target]'
-            )
-            .forEach(function (link) {
-                link.addEventListener(
-                    'click',
-                    function (event) {
-                        event.preventDefault();
-
-                        changePortalSection(
-                            link.dataset.portalTarget
-                        );
-                    }
-                );
+        document.querySelectorAll('[data-portal-target]').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                changePortalSection(link.dataset.portalTarget);
             });
-
-        document
-            .getElementById('goToRegisterBtn')
-            .addEventListener(
-                'click',
-                function () {
-                    showAuthView('registerView');
-                }
-            );
-
-        document
-            .getElementById('goToLoginBtn')
-            .addEventListener(
-                'click',
-                function () {
-                    showAuthView('loginView');
-                }
-            );
-
-        document
-            .getElementById('forgotPasswordBtn')
-            .addEventListener(
-                'click',
-                function () {
-                    const loginEmail =
-                        document
-                            .getElementById('loginEmail')
-                            .value
-                            .trim();
-
-                    document
-                        .getElementById('recoveryEmail')
-                        .value =
-                        loginEmail;
-
-                    showAuthView('recoveryView');
-                }
-            );
-
-        document
-            .getElementById('backToLoginBtn')
-            .addEventListener(
-                'click',
-                function () {
-                    showAuthView('loginView');
-                }
-            );
-
-        document
-            .getElementById('newPasswordBackBtn')
-            .addEventListener(
-                'click',
-                function () {
-                    recoveryMode = false;
-                    showAuthView('loginView');
-                }
-            );
-
-        document
-            .getElementById('goToEventsBtn')
-            .addEventListener(
-                'click',
-                function () {
-                    changePortalSection('eventos');
-                }
-            );
-
-        document
-            .getElementById('loginForm')
-            .addEventListener(
-                'submit',
-                signIn
-            );
-
-        document
-            .getElementById('registerForm')
-            .addEventListener(
-                'submit',
-                signUp
-            );
-
-        document
-            .getElementById('recoveryForm')
-            .addEventListener(
-                'submit',
-                sendPasswordRecovery
-            );
-
-        document
-            .getElementById('newPasswordForm')
-            .addEventListener(
-                'submit',
-                updatePassword
-            );
-
-        document
-            .getElementById('profileForm')
-            .addEventListener(
-                'submit',
-                saveProfile
-            );
-
-        document
-            .getElementById('eventRegistrationForm')
-            .addEventListener(
-                'submit',
-                saveEventRegistration
-            );
-
-        document
-            .getElementById('cancelRegistrationBtn')
-            .addEventListener(
-                'click',
-                function () {
-                    registrationBox.classList.remove(
-                        'visible'
-                    );
-
-                    document
-                        .getElementById(
-                            'registrationEventId'
-                        )
-                        .value =
-                        '';
-
-                    document
-                        .getElementById(
-                            'registrationReceipt'
-                        )
-                        .value =
-                        '';
-
-                    document
-                        .getElementById(
-                            'registrationChildren'
-                        )
-                        .value =
-                        0;
-
-                    showMessage(
-                        eventsMessage,
-                        '',
-                        'info'
-                    );
-                }
-            );
-
-        [
-            'profileSignOutBtn',
-            'eventsSignOutBtn',
-            'inscriptionsSignOutBtn'
-        ].forEach(function (buttonId) {
-            const button =
-                document.getElementById(buttonId);
-
-            if (button) {
-                button.addEventListener(
-                    'click',
-                    signOut
-                );
-            }
         });
 
-        supabaseClient
-            .auth
-            .onAuthStateChange(
-                function (event, session) {
-                    if (
-                        event ===
-                        'PASSWORD_RECOVERY'
-                    ) {
-                        recoveryMode = true;
+        document.getElementById('goToRegisterBtn').addEventListener('click', function () {
+            showAuthView('registerView');
+        });
+        document.getElementById('goToLoginBtn').addEventListener('click', function () {
+            showAuthView('loginView');
+        });
+        document.getElementById('forgotPasswordBtn').addEventListener('click', function () {
+            document.getElementById('recoveryEmail').value = document.getElementById('loginEmail').value.trim();
+            showAuthView('recoveryView');
+        });
+        document.getElementById('backToLoginBtn').addEventListener('click', function () {
+            showAuthView('loginView');
+        });
+        document.getElementById('newPasswordBackBtn').addEventListener('click', function () {
+            recoveryMode = false;
+            showAuthView('loginView');
+        });
+        document.getElementById('welcomeEventsBtn').addEventListener('click', function () {
+            if (!currentPerson) {
+                document.getElementById('profileName').focus();
+                showMessage(accountMessage, 'Completa y guarda tu perfil antes de inscribirte a un evento.', 'error');
+                return;
+            }
+            changePortalSection('eventos');
+        });
+        document.getElementById('goToEventsBtn').addEventListener('click', function () {
+            changePortalSection('eventos');
+        });
 
-                        authPanel.classList.remove(
-                            'hidden'
-                        );
+        document.getElementById('loginForm').addEventListener('submit', signIn);
+        document.getElementById('registerForm').addEventListener('submit', signUp);
+        document.getElementById('recoveryForm').addEventListener('submit', sendPasswordRecovery);
+        document.getElementById('newPasswordForm').addEventListener('submit', updatePassword);
+        document.getElementById('profileForm').addEventListener('submit', saveProfile);
+        document.getElementById('eventRegistrationForm').addEventListener('submit', saveEventRegistration);
 
-                        profilePanel.classList.add(
-                            'hidden'
-                        );
+        document.getElementById('cancelRegistrationBtn').addEventListener('click', function () {
+            registrationBox.classList.remove('visible');
+            document.getElementById('registrationEventId').value = '';
+            document.getElementById('registrationReceipt').value = '';
+            document.getElementById('registrationChildren').value = 0;
+            showMessage(eventsMessage, '', 'info');
+        });
 
-                        changePortalSection(
-                            'cuenta'
-                        );
+        ['profileSignOutBtn', 'eventsSignOutBtn', 'inscriptionsSignOutBtn'].forEach(function (buttonId) {
+            document.getElementById(buttonId)?.addEventListener('click', signOut);
+        });
 
-                        showAuthView(
-                            'newPasswordView'
-                        );
-
-                        return;
-                    }
-
-                    if (
-                        event === 'SIGNED_IN' &&
-                        session &&
-                        !recoveryMode
-                    ) {
-                        initializeAuthenticatedUser(
-                            session.user
-                        );
-                    }
-
-                    if (event === 'SIGNED_OUT') {
-                        currentUser = null;
-                        currentPerson = null;
-
-                        accountBar.classList.remove(
-                            'visible'
-                        );
-                    }
-                }
-            );
+        supabaseClient.auth.onAuthStateChange(function (event, session) {
+            if (event === 'PASSWORD_RECOVERY') {
+                recoveryMode = true;
+                authPanel.classList.remove('hidden');
+                profilePanel.classList.add('hidden');
+                welcomeCard.classList.remove('visible');
+                changePortalSection('cuenta');
+                showAuthView('newPasswordView');
+                return;
+            }
+            if (event === 'SIGNED_IN' && session && !recoveryMode) {
+                initializeAuthenticatedUser(session.user);
+            }
+            if (event === 'SIGNED_OUT') {
+                currentUser = null;
+                currentPerson = null;
+                accountBar.classList.remove('visible');
+                welcomeCard.classList.remove('visible');
+            }
+        });
 
         checkSession();
     </script>
