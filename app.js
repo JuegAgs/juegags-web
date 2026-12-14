@@ -102,21 +102,26 @@ $(document).ready(function () {
     // =====================================================
     // 3. PREGUNTAS FRECUENTES
     // =====================================================
-
-    $('.qa-question').click(function () {
-        $(this)
-            .next('.qa-answer')
-            .slideToggle(300);
-    });
-
-    // =====================================================
     // 4. CUMPLEAÑOS
     // =====================================================
 
     const birthdayBanner =
         $('.birthday-ticker');
 
+    function showNoBirthdaysMessage() {
+        birthdayBanner
+            .text(
+                '🎂 Hoy no tenemos cumpleañeros en la comunidad, ¡pero ven a pasar un gran rato! 🎲'
+            )
+            .removeAttr('hidden')
+            .show();
+    }
+
     if (birthdayBanner.length) {
+        birthdayBanner
+            .hide()
+            .empty();
+
         const currentDate =
             new Date();
 
@@ -140,48 +145,75 @@ $(document).ready(function () {
             `${month}-${day}`;
 
         $.getJSON(
-            './data/cumpleanos.json'
+            `./data/cumpleanos.json?v=${Date.now()}`
         )
             .done(function (
                 communityBirthdays
             ) {
-                if (
+                const birthdayList =
                     communityBirthdays[
                         currentDateKey
-                    ]
+                    ];
+
+                if (
+                    !Array.isArray(
+                        birthdayList
+                    ) ||
+                    birthdayList.length === 0
                 ) {
-                    const birthdayNames =
-                        new Intl.ListFormat(
-                            'es-MX',
-                            {
-                                style: 'long',
-                                type: 'conjunction'
-                            }
-                        ).format(
-                            communityBirthdays[
-                                currentDateKey
-                            ]
-                        );
-
-                    birthdayBanner.html(
-                        `🎉 ¡Muchas felicidades a ${escapeHtml(
-                            birthdayNames
-                        )} de la comunidad por su cumpleaños! 🎂`
-                    );
-
-                    birthdayBanner.show();
-
+                    showNoBirthdaysMessage();
                     return;
                 }
 
-                birthdayBanner.html(
-                    '🎂 Hoy no tenemos cumpleañeros en la comunidad, ¡pero ven a pasar un gran rato! 🎲'
-                );
+                const cleanNames =
+                    birthdayList
+                        .map(function (name) {
+                            return String(
+                                name || ''
+                            ).trim();
+                        })
+                        .filter(Boolean);
+
+                if (!cleanNames.length) {
+                    showNoBirthdaysMessage();
+                    return;
+                }
+
+                const birthdayNames =
+                    new Intl.ListFormat(
+                        'es-MX',
+                        {
+                            style: 'long',
+                            type: 'conjunction'
+                        }
+                    ).format(
+                        cleanNames
+                    );
+
+                birthdayBanner
+                    .text(
+                        `🎉 ¡Muchas felicidades a ${birthdayNames} de la comunidad por su cumpleaños! 🎂`
+                    )
+                    .removeAttr('hidden')
+                    .show();
             })
-            .fail(function () {
+            .fail(function (
+                request,
+                status,
+                error
+            ) {
                 console.error(
-                    'No se pudo cargar el archivo de cumpleaños.'
+                    'No se pudo cargar cumpleaños:',
+                    status,
+                    error
                 );
+
+                birthdayBanner
+                    .text(
+                        '🎂 Hoy no pudimos consultar los cumpleaños, pero te invitamos a pasar un gran rato con la comunidad. 🎲'
+                    )
+                    .removeAttr('hidden')
+                    .show();
             });
     }
 
