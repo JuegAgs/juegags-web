@@ -700,3 +700,42 @@ footer {
 .event-image, .event-image-preview { display:block; width:100%; max-height:420px; margin:0 0 16px; border-radius:10px; object-fit:contain; background:#f4f7fa; }
 .event-image-preview { max-width:520px; }
 .registration-event-image, .inscription-event-image { max-height:360px; }
+
+/* Disponibilidad y reserva temporal de eventos */
+.event-availability {
+    margin: 10px 0 14px;
+    color: #16794a;
+    font-weight: 700;
+}
+
+.event-availability.full,
+.event-status-full {
+    color: #a33a32;
+}
+
+.event-status-full {
+    background: #fdecec;
+}
+
+.btn:disabled,
+.ui-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
+}
+
+.reservation-notice {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border-left: 5px solid #005fc5;
+    border-radius: 8px;
+    background: #eaf3ff;
+    color: #003370;
+    font-weight: 700;
+}
+
+.reservation-notice.expired {
+    border-left-color: #a33a32;
+    background: #fdecec;
+    color: #802c26;
+}
+

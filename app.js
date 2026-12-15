@@ -339,154 +339,83 @@ $(document).ready(function () {
         `);
 
         try {
-            const {
-                data: events,
-                error
-            } = await supabaseClient
-                .from('eventos')
-                .select(`
-                    id,
-                    activo,
-                    titulo,
-                    tematica,
-                    fecha,
-                    horario,
-                    aportacion,
-                    cupo_maximo,
-                    descripcion,
-                    imagen_path
-                `)
-                .eq(
-                    'activo',
-                    true
-                )
-                .order(
-                    'id',
-                    {
-                        ascending: true
-                    }
-                );
+            const [eventsResult, availabilityResult] = await Promise.all([
+                supabaseClient
+                    .from('eventos')
+                    .select(`
+                        id,
+                        activo,
+                        titulo,
+                        tematica,
+                        fecha,
+                        horario,
+                        aportacion,
+                        cupo_maximo,
+                        descripcion,
+                        imagen_path
+                    `)
+                    .eq('activo', true)
+                    .order('id', { ascending: true }),
+                supabaseClient.rpc('obtener_disponibilidad_eventos')
+            ]);
 
-            if (error) {
-                throw error;
-            }
+            if (eventsResult.error) throw eventsResult.error;
+            if (availabilityResult.error) throw availabilityResult.error;
 
+            const availabilityByEvent = new Map(
+                (availabilityResult.data || []).map(function (item) {
+                    return [String(item.evento_id), item];
+                })
+            );
+            const events = eventsResult.data || [];
             container.empty();
 
-            if (
-                !events ||
-                !events.length
-            ) {
+            if (!events.length) {
                 showEventsMessage(
                     'Por el momento no hay eventos abiertos. Vuelve a consultar próximamente.'
                 );
-
                 return;
             }
 
-            events.forEach(
-                function (event) {
-                    const registrationUrl =
-                        buildRegistrationUrl(
-                            event.id
-                        );
+            events.forEach(function (event) {
+                const availability = availabilityByEvent.get(String(event.id)) || {};
+                const registrationUrl = buildRegistrationUrl(event.id);
+                const title = event.titulo || 'Evento JuegAgs';
+                const theme = event.tematica ? ` - ${event.tematica}` : '';
+                const date = event.fecha || 'Por confirmar';
+                const schedule = event.horario || 'Por confirmar';
+                const contribution = event.aportacion || 'Por confirmar';
+                const capacity = event.cupo_maximo ?? 'Por confirmar';
+                const description = event.descripcion || '';
+                const imageUrl = getEventImageUrl(event.imagen_path);
+                const isFull = Boolean(availability.cupo_lleno);
+                const availablePlaces = availability.lugares_disponibles;
+                const availabilityText = Number.isFinite(Number(availablePlaces))
+                    ? isFull
+                        ? 'Cupo lleno'
+                        : `${availablePlaces} lugares disponibles`
+                    : 'Disponibilidad por confirmar';
+                const registrationControl = isFull
+                    ? `<button type="button" class="btn btn-register" disabled>Inscripciones cerradas</button>`
+                    : `<a href="${escapeHtml(registrationUrl)}" class="btn btn-register">Registrarme al evento</a>`;
 
-                    const title =
-                        event.titulo ||
-                        'Evento JuegAgs';
-
-                    const theme =
-                        event.tematica
-                            ? ` - ${event.tematica}`
-                            : '';
-
-                    const date =
-                        event.fecha ||
-                        'Por confirmar';
-
-                    const schedule =
-                        event.horario ||
-                        'Por confirmar';
-
-                    const contribution =
-                        event.aportacion ||
-                        'Por confirmar';
-
-                    const capacity =
-                        event.cupo_maximo ??
-                        'Por confirmar';
-
-                    const description =
-                        event.descripcion ||
-                        '';
-                    const imageUrl = getEventImageUrl(event.imagen_path);
-
-                    const eventCard = `
-                        <div class="event-item">
-                            ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="Imagen del evento ${escapeHtml(title)}" class="event-image">` : ''}
-                            <h3>
-                                ${escapeHtml(title)}
-                                ${escapeHtml(theme)}
-                            </h3>
-
-                            <p class="event-date">
-                                <strong>Fecha:</strong>
-                                ${escapeHtml(date)}
-                            </p>
-
-                            <p class="event-time">
-                                <strong>Horario:</strong>
-                                ${escapeHtml(schedule)}
-                            </p>
-
-                            <p>
-                                <strong>Aportación:</strong>
-                                ${escapeHtml(
-                                    contribution
-                                )}
-                            </p>
-
-                            <p>
-                                <strong>Cupo máximo:</strong>
-                                ${escapeHtml(
-                                    capacity
-                                )}
-                            </p>
-
-                            ${
-                                description
-                                    ? `
-                                        <p>
-                                            ${escapeHtml(
-                                                description
-                                            )}
-                                        </p>
-                                    `
-                                    : ''
-                            }
-
-                            <a
-                                href="${escapeHtml(
-                                    registrationUrl
-                                )}"
-                                class="btn btn-register">
-                                Registrarme al evento
-                            </a>
-                        </div>
-                    `;
-
-                    container.append(
-                        eventCard
-                    );
-                }
-            );
-
+                const eventCard = `
+                    <div class="event-item">
+                        ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="Imagen del evento ${escapeHtml(title)}" class="event-image">` : ''}
+                        <h3>${escapeHtml(title)} ${escapeHtml(theme)}</h3>
+                        <p class="event-date"><strong>Fecha:</strong> ${escapeHtml(date)}</p>
+                        <p class="event-time"><strong>Horario:</strong> ${escapeHtml(schedule)}</p>
+                        <p><strong>Aportación:</strong> ${escapeHtml(contribution)}</p>
+                        <p><strong>Cupo máximo:</strong> ${escapeHtml(capacity)}</p>
+                        <p class="event-availability ${isFull ? 'full' : ''}">${escapeHtml(availabilityText)}</p>
+                        ${description ? `<p>${escapeHtml(description)}</p>` : ''}
+                        ${registrationControl}
+                    </div>
+                `;
+                container.append(eventCard);
+            });
         } catch (error) {
-            console.error(
-                'No se pudieron cargar los eventos:',
-                error
-            );
-
+            console.error('No se pudieron cargar los eventos:', error);
             showEventsMessage(
                 'No fue posible cargar los eventos. Inténtalo nuevamente más tarde.'
             );
