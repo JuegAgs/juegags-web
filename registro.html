@@ -530,7 +530,7 @@
 
                             <p>
                                 Accede con tu correo y contraseña
-                                para inscribirte a los eventos.
+                                para registrarte a los eventos.
                             </p>
 
                             <div class="portal-field">
@@ -607,7 +607,7 @@
 
                             <p>
                                 Crea tu cuenta una sola vez.
-                                Después podrás inscribirte a todos
+                                Después podrás registrarte a todos
                                 los eventos disponibles.
                             </p>
 
@@ -1030,7 +1030,7 @@
                 <h2>Eventos disponibles</h2>
 
                 <p>
-                    Selecciona el evento al que deseas inscribirte.
+                    Selecciona el evento al que deseas registrarte.
                 </p>
 
                 <div
@@ -1472,10 +1472,10 @@
 
             if (fullName) {
                 welcomeTitle.textContent = `¡Hola, ${fullName}! 👋`;
-                welcomeMessage.textContent = 'Tu perfil está completo y ya puedes inscribirte a los eventos disponibles.';
+                welcomeMessage.textContent = 'Tu perfil está completo y ya puedes registrarte a los eventos disponibles.';
             } else {
                 welcomeTitle.textContent = '¡Bienvenido a JuegAgs! 👋';
-                welcomeMessage.textContent = 'Tu sesión está activa. Completa tu perfil para poder inscribirte a los eventos.';
+                welcomeMessage.textContent = 'Tu sesión está activa. Completa tu perfil para poder registrarte a los eventos.';
             }
             welcomeCard.classList.add('visible');
         }
@@ -1489,7 +1489,7 @@
             document.getElementById('profileBirthMonth').value = person?.mes_cumple || '';
             document.getElementById('profileStatus').textContent = person
                 ? 'Perfil encontrado. Puedes corregir los datos si es necesario.'
-                : 'Completa tu nombre, apellido y demás datos antes de inscribirte a un evento.';
+                : 'Completa tu nombre, apellido y demás datos antes de registrarte a un evento.';
             updateWelcomeCard(person);
         }
 
@@ -1654,7 +1654,7 @@
                         class="ui-button card-button event-register-button"
                         data-event-id="${escapeHtml(event.id)}"
                         ${canOpen ? '' : 'disabled'}>
-                        ${registration ? 'Actualizar inscripción' : isFull ? 'Inscripciones cerradas' : 'Inscribirme'}
+                        ${registration ? 'Actualizar inscripción' : isFull ? 'Inscripciones cerradas' : 'Registrarme'}
                     </button>`;
                 eventsGrid.appendChild(card);
             });
@@ -1703,7 +1703,7 @@
                 return;
             }
             if (!userRegistrations.length) {
-                inscriptionsList.innerHTML = '<div class="empty-state"><h3>Aún no tienes inscripciones</h3><p>Consulta los eventos disponibles y selecciona uno para inscribirte.</p></div>';
+                inscriptionsList.innerHTML = '<div class="empty-state"><h3>Aún no tienes inscripciones</h3><p>Consulta los eventos disponibles y selecciona uno para registrarte.</p></div>';
                 return;
             }
             userRegistrations.forEach(function (registration) {
@@ -1717,9 +1717,70 @@
                     <p><strong>Fecha:</strong> ${escapeHtml(event.fecha || 'Por confirmar')}</p>
                     <p><strong>Horario:</strong> ${escapeHtml(event.horario || 'Por confirmar')}</p>
                     <p><strong>Niños acompañantes:</strong> ${escapeHtml(registration.ninos ?? 0)}</p>
-                    <p><strong>Estado del evento:</strong> ${event.activo ? 'Activo' : 'Cerrado'}</p>`;
+                    <p><strong>Estado del evento:</strong> ${event.activo ? 'Activo' : 'Cerrado'}</p>
+                    <p class="registration-cancel-warning">
+                        Advertencia: si cancelas tu registro al evento, el pago realizado previamente no podrá ser devuelto.
+                    </p>
+                    <button
+                        type="button"
+                        class="ui-button danger cancel-event-registration-button"
+                        data-registration-id="${escapeHtml(registration.id)}"
+                        data-event-title="${escapeHtml(event.titulo || 'Evento')}">
+                        Cancelar tu registro al evento
+                    </button>`;
                 inscriptionsList.appendChild(item);
             });
+
+            document.querySelectorAll('.cancel-event-registration-button').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    cancelEventRegistration(
+                        Number(button.dataset.registrationId),
+                        button.dataset.eventTitle,
+                        button
+                    );
+                });
+            });
+        }
+
+        async function cancelEventRegistration(registrationId, eventTitle, button) {
+            if (!Number.isInteger(registrationId) || registrationId < 1) {
+                showMessage(inscriptionsMessage, 'No se pudo identificar el registro.', 'error');
+                return;
+            }
+
+            const confirmation = window.confirm(
+                `¿Confirmas que deseas cancelar tu registro al evento "${eventTitle}"?
+
+` +
+                'El pago realizado previamente no podrá ser devuelto.'
+            );
+
+            if (!confirmation) return;
+
+            button.disabled = true;
+            showMessage(inscriptionsMessage, 'Cancelando tu registro...', 'info');
+
+            try {
+                const { error } = await supabaseClient.rpc('cancelar_registro_evento', {
+                    p_registro_id: registrationId
+                });
+                if (error) throw error;
+
+                showMessage(
+                    inscriptionsMessage,
+                    'Tu registro al evento fue cancelado. El lugar volvió a estar disponible.',
+                    'success'
+                );
+                await loadRegistrations();
+                await loadEvents();
+            } catch (error) {
+                console.error(error);
+                const message = String(error.message || '').includes('REGISTRO_NO_ENCONTRADO')
+                    ? 'El registro ya no existe o no pertenece a tu cuenta.'
+                    : `No se pudo cancelar tu registro: ${error.message}`;
+                showMessage(inscriptionsMessage, message, 'error');
+                button.disabled = false;
+            }
         }
 
         function stopReservationTimer() {
@@ -1975,7 +2036,7 @@
         document.getElementById('welcomeEventsBtn').addEventListener('click', function () {
             if (!currentPerson) {
                 document.getElementById('profileName').focus();
-                showMessage(accountMessage, 'Completa y guarda tu perfil antes de inscribirte a un evento.', 'error');
+                showMessage(accountMessage, 'Completa y guarda tu perfil antes de registrarte a un evento.', 'error');
                 return;
             }
             changePortalSection('eventos');

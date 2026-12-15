@@ -739,3 +739,22 @@ footer {
     color: #802c26;
 }
 
+/* Cancelación del registro a eventos */
+.registration-cancel-warning {
+    margin: 14px 0 12px !important;
+    padding: 11px 12px;
+    border-left: 4px solid #a33a32;
+    border-radius: 6px;
+    background: #fdecec;
+    color: #802c26;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.cancel-event-registration-button {
+    width: 100%;
+    min-width: 0;
+    margin-top: 4px;
+}
+
