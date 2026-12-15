@@ -1046,6 +1046,8 @@
                         Inscripción
                     </h3>
 
+                    <img id="registrationEventImage" class="event-image registration-event-image" alt="Imagen del evento seleccionado" hidden>
+
                     <form id="eventRegistrationForm">
                         <input
                             type="hidden"
@@ -1205,6 +1207,11 @@
                 .replaceAll('>', '&gt;')
                 .replaceAll('"', '&quot;')
                 .replaceAll("'", '&#039;');
+        }
+
+        function getEventImageUrl(path) {
+            if (!path) return '';
+            return supabaseClient.storage.from('imagenes-eventos').getPublicUrl(path).data.publicUrl;
         }
 
         function normalizePhone(value) {
@@ -1593,7 +1600,9 @@
                 const registration = getRegistrationForEvent(event.id);
                 const card = document.createElement('article');
                 card.className = 'event-card';
+                const imageUrl = getEventImageUrl(event.imagen_path);
                 card.innerHTML = `
+                    ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="Imagen del evento ${escapeHtml(event.titulo)}" class="event-image">` : ''}
                     ${registration
                         ? '<span class="registration-badge">Ya estás inscrito</span>'
                         : '<span class="event-status">Inscripciones abiertas</span>'}
@@ -1635,7 +1644,7 @@
                     ninos,
                     comprobante_url,
                     creado_en,
-                    eventos (id, titulo, fecha, horario, activo)
+                    eventos (id, titulo, fecha, horario, activo, imagen_path)
                 `)
                 .eq('persona_id', currentPerson.id)
                 .order('creado_en', { ascending: false });
@@ -1664,7 +1673,9 @@
                 const event = registration.eventos || {};
                 const item = document.createElement('article');
                 item.className = 'inscription-item';
+                const imageUrl = getEventImageUrl(event.imagen_path);
                 item.innerHTML = `
+                    ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="Imagen del evento ${escapeHtml(event.titulo || 'Evento')}" class="event-image inscription-event-image">` : ''}
                     <h4>${escapeHtml(event.titulo || 'Evento')}</h4>
                     <p><strong>Fecha:</strong> ${escapeHtml(event.fecha || 'Por confirmar')}</p>
                     <p><strong>Horario:</strong> ${escapeHtml(event.horario || 'Por confirmar')}</p>
@@ -1690,6 +1701,16 @@
             document.getElementById('registrationTitle').textContent = registration
                 ? `Actualizar inscripción: ${selectedEvent.titulo}`
                 : `Inscripción: ${selectedEvent.titulo}`;
+            const registrationEventImage = document.getElementById('registrationEventImage');
+            const imageUrl = getEventImageUrl(selectedEvent.imagen_path);
+            if (imageUrl) {
+                registrationEventImage.src = imageUrl;
+                registrationEventImage.alt = `Imagen del evento ${selectedEvent.titulo}`;
+                registrationEventImage.hidden = false;
+            } else {
+                registrationEventImage.removeAttribute('src');
+                registrationEventImage.hidden = true;
+            }
             document.getElementById('registrationChildren').value = registration ? registration.ninos ?? 0 : 0;
             document.getElementById('registrationReceipt').value = '';
             registrationBox.classList.add('visible');

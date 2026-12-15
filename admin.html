@@ -539,6 +539,13 @@
                 </div>
 
                 <div class="admin-field">
+                    <label for="imagenEvento">Imagen del evento</label>
+                    <input type="file" id="imagenEvento" class="search-box" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    <p class="admin-status">Formatos admitidos: JPG, PNG o WEBP. Tamaño máximo: 5 MB. Al editar, déjalo vacío para conservar la imagen actual.</p>
+                    <img id="imagenEventoPreview" class="event-image-preview" alt="Vista previa de la imagen del evento" hidden>
+                </div>
+
+                <div class="admin-field">
                     <label for="descripcionEvento">
                         Descripción
                     </label>
@@ -718,6 +725,7 @@
         let administradorActual = null;
         let registrosCompletos = [];
         let registrosCargados = false;
+        let imagenEventoActual = null;
 
         const campos = {
             selector:
@@ -749,6 +757,9 @@
 
             descripcion:
                 document.getElementById('descripcionEvento'),
+
+            imagen: document.getElementById('imagenEvento'),
+            imagenPreview: document.getElementById('imagenEventoPreview'),
 
             mensaje:
                 document.getElementById('mensaje'),
@@ -960,6 +971,37 @@
             }
         }
 
+        function obtenerUrlImagen(ruta) {
+            if (!ruta) return '';
+            return supabaseClient.storage.from('imagenes-eventos').getPublicUrl(ruta).data.publicUrl;
+        }
+
+        function mostrarImagenEvento(ruta) {
+            imagenEventoActual = ruta || null;
+            campos.imagen.value = '';
+            const url = obtenerUrlImagen(imagenEventoActual);
+            if (url) {
+                campos.imagenPreview.src = url;
+                campos.imagenPreview.hidden = false;
+            } else {
+                campos.imagenPreview.removeAttribute('src');
+                campos.imagenPreview.hidden = true;
+            }
+        }
+
+        async function subirImagenEvento(archivo) {
+            if (!archivo) return null;
+            const extensiones = ['jpg', 'jpeg', 'png', 'webp'];
+            const tipos = ['image/jpeg', 'image/png', 'image/webp'];
+            const extension = archivo.name.split('.').pop().toLowerCase();
+            if (archivo.size > 5 * 1024 * 1024) throw new Error('La imagen supera el límite de 5 MB.');
+            if (!tipos.includes(archivo.type) || !extensiones.includes(extension)) throw new Error('La imagen debe ser JPG, PNG o WEBP.');
+            const ruta = `${administradorActual.user_id}/evento-${Date.now()}.${extension}`;
+            const { error } = await supabaseClient.storage.from('imagenes-eventos').upload(ruta, archivo, { cacheControl: '3600', contentType: archivo.type, upsert: false });
+            if (error) throw error;
+            return ruta;
+        }
+
         function rellenarFormulario(evento) {
             eventoActualId =
                 evento.id;
@@ -994,6 +1036,8 @@
             campos.descripcion.value =
                 evento.descripcion || '';
 
+            mostrarImagenEvento(evento.imagen_path);
+
             campos.estado.textContent =
                 `Editando evento #${evento.id}${
                     evento.activo
@@ -1024,6 +1068,7 @@
             campos.cupo.value = '';
             campos.registro.value = './registro.html';
             campos.descripcion.value = '';
+            mostrarImagenEvento(null);
 
             campos.estado.textContent =
                 'Creando un evento nuevo';
@@ -1241,6 +1286,9 @@
             );
 
             try {
+                const archivoImagen = campos.imagen.files[0];
+                if (archivoImagen) payload.imagen_path = await subirImagenEvento(archivoImagen);
+
                 let resultado;
 
                 if (creandoEvento) {
@@ -2014,6 +2062,15 @@
                 'click',
                 cargarRegistros
             );
+
+        campos.imagen.addEventListener('change', function () {
+            const archivo = campos.imagen.files[0];
+            if (!archivo) { mostrarImagenEvento(imagenEventoActual); return; }
+            const urlTemporal = URL.createObjectURL(archivo);
+            campos.imagenPreview.src = urlTemporal;
+            campos.imagenPreview.hidden = false;
+            campos.imagenPreview.onload = function () { URL.revokeObjectURL(urlTemporal); };
+        });
 
         async function iniciarPanel() {
             const autorizado =

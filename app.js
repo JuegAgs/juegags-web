@@ -20,6 +20,11 @@ $(document).ready(function () {
             .replaceAll("'", '&#039;');
     }
 
+    function getEventImageUrl(path) {
+        if (!path) return '';
+        return supabaseClient.storage.from('imagenes-eventos').getPublicUrl(path).data.publicUrl;
+    }
+
     function buildRegistrationUrl(eventId) {
         const url =
             new URL(
@@ -101,6 +106,14 @@ $(document).ready(function () {
 
     // =====================================================
     // 3. PREGUNTAS FRECUENTES
+    // =====================================================
+
+    $('.qa-question').click(function () {
+        $(this)
+            .next('.qa-answer')
+            .slideToggle(300);
+    });
+
     // =====================================================
     // 4. CUMPLEAÑOS
     // =====================================================
@@ -340,7 +353,8 @@ $(document).ready(function () {
                     horario,
                     aportacion,
                     cupo_maximo,
-                    descripcion
+                    descripcion,
+                    imagen_path
                 `)
                 .eq(
                     'activo',
@@ -405,9 +419,11 @@ $(document).ready(function () {
                     const description =
                         event.descripcion ||
                         '';
+                    const imageUrl = getEventImageUrl(event.imagen_path);
 
                     const eventCard = `
                         <div class="event-item">
+                            ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="Imagen del evento ${escapeHtml(title)}" class="event-image">` : ''}
                             <h3>
                                 ${escapeHtml(title)}
                                 ${escapeHtml(theme)}
