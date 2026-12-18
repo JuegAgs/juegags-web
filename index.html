@@ -10,7 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://code.jquery.com/jquery-4.0.0.min.js" integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="./app.js?v=3" defer></script>
+    <script src="./app.js?v=4" defer></script>
     <script src="./registration-modal.js" defer></script>
     <script src="./js/email/email-service.js" defer></script>
 </head>
@@ -21,6 +21,7 @@
         <a href="#about" class="nav-link active" data-target="about">Inicio</a>
         <a href="#ludoteca" class="nav-link" data-target="ludoteca">Ludoteca</a>
         <a href="#eventos" class="nav-link" data-target="eventos">Eventos</a>
+        <a href="#micuenta" class="nav-link" data-target="micuenta">Mi cuenta</a>
         <a href="#qa" class="nav-link" data-target="qa">Preguntas Frecuentes</a>
     </nav>
     <main class="container">
@@ -31,14 +32,26 @@
         </div></section>
         <section id="ludoteca" class="section-panel"><div class="card">
             <h2>Ludoteca Comunitaria</h2><p id="gamesCount"></p>
-            <p>Explora los juegos disponibles en el grupo aportados por nuestros miembros. Puedes buscar por nombre o mecánica.</p>
-            <input type="search" id="searchGame" class="search-box" placeholder="Buscar juego por nombre o mecánica..." autocomplete="off">
+            <p>Explora los juegos disponibles en el grupo aportados por nuestros miembros. Puedes buscar por nombre.</p>
+            <input type="search" id="searchGame" class="search-box" placeholder="Buscar juego por nombre..." autocomplete="off">
             <div id="ludotecaContainer" class="grid-ludoteca"></div>
         </div></section>
         <section id="eventos" class="section-panel"><div class="card">
             <h2>Próximas Reuniones y Eventos</h2>
             <p>Todas nuestras reuniones requieren registro previo y cuentan con cupo limitado.</p>
             <div id="eventosContainer"><div class="empty-state"><p>Cargando eventos disponibles...</p></div></div>
+            <p>Aunque no haya eventos disponibles, puedes <a href="./registro.html">crear tu cuenta o acceder a tu perfil</a>.</p>
+        </div></section>
+        <!-- Acceso permanente al portal existente, independiente del catálogo de eventos. -->
+        <section id="micuenta" class="section-panel"><div class="card">
+            <h2>¡Únete a la comunidad JuegAgs! 🎲</h2>
+            <p>Puedes crear tu cuenta aunque todavía no haya eventos abiertos. Después de confirmar tu correo, podrás iniciar sesión, completar tu perfil y estar listo para nuestras próximas reuniones.</p>
+            <p>Si ya tienes cuenta, abre el mismo portal para consultar tu perfil, tus inscripciones o cerrar la sesión.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;">
+                <a class="btn" href="./registro.html">Crear mi cuenta</a>
+                <a class="btn" href="./registro.html">Ya tengo cuenta / Mi perfil</a>
+            </div>
+            <p style="margin-top:18px;"><small>Al abrir el portal, selecciona «Crear cuenta» si es tu primera visita. Si ya has iniciado sesión en este navegador, se mostrará directamente tu perfil.</small></p>
         </div></section>
         <section id="qa" class="section-panel"><div class="card">
             <h2>Preguntas Frecuentes (Q&amp;A)</h2>
@@ -64,11 +77,7 @@
     <footer class="footer-juegags"><div class="footer-content">
         <img src="./assets/images/Juegags_color.png" alt="JuegAgs" class="footer-logo">
         <p class="footer-text">JuegAgs®<br>Comunidad de Juegos de Mesa en Aguascalientes</p>
-        <div class="footer-legal">
-            <a href="./docs/Aviso_Privacidad_JuegAgs.pdf" target="_blank" rel="noopener noreferrer">Aviso de Privacidad</a>
-            <a href="./docs/Reglamento_JuegAgs.pdf" target="_blank" rel="noopener noreferrer">Reglamento de Convivencia Digital</a>
-            <a href="./admin-login.html" rel="nofollow">Acceso Comité</a>
-        </div>
+        <div class="footer-legal"><a href="./docs/Aviso_Privacidad_JuegAgs.pdf" target="_blank" rel="noopener noreferrer">Aviso de Privacidad</a><a href="./docs/Reglamento_JuegAgs.pdf" target="_blank" rel="noopener noreferrer">Reglamento de Convivencia Digital</a><a href="./admin-login.html" rel="nofollow">Acceso Comité</a></div>
         <p class="footer-slogan">Construyendo comunidad a través de los juegos de mesa.</p>
         <div class="social-links">
             <a href="https://www.facebook.com/JuegAgs" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="./assets/images/facebook.png" alt="Facebook"></a>
@@ -78,8 +87,6 @@
         </div>
         <p class="footer-copy">© 2026 JuegAgs® Todos los derechos reservados.</p>
     </div></footer>
-    <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
-        <div class="modal-card"><h3 id="modalTitle">¡Registro exitoso! 🎉</h3><p id="modalMessage"></p><button type="button" id="closeModal" class="btn">Entendido</button></div>
-    </div>
+    <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage"><div class="modal-card"><h3 id="modalTitle">¡Registro exitoso! 🎉</h3><p id="modalMessage"></p><button type="button" id="closeModal" class="btn">Entendido</button></div></div>
 </body>
 </html>

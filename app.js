@@ -20,6 +20,43 @@ $(document).ready(function () {
             .replaceAll("'", '&#039;');
     }
 
+    function formatoRango(valor, textoVacio) {
+        if (valor === null || valor === undefined) return textoVacio;
+        const texto = String(valor).trim();
+        if (!texto || texto === '0' || texto === '0 min') return textoVacio;
+        const partes = texto.match(/^(\d+)\s*-\s*(\d+)\s*(.*)$/);
+        if (partes) {
+            if (partes[1] === '0' && partes[2] === '0') return textoVacio;
+            if (partes[1] === partes[2]) {
+                return partes[3] ? partes[1] + ' ' + partes[3] : partes[1];
+            }
+        }
+        return texto;
+    }
+
+    function normalizarTexto(valor) {
+        return String(valor ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function actualizarBusquedaLudoteca() {
+        const termino = normalizarTexto($('#searchGame').val()).trim();
+        const tarjetas = $('#ludotecaContainer .game-card');
+        const total = tarjetas.length;
+        let visibles = 0;
+        tarjetas.each(function () {
+            const nombre = $(this).attr('data-search-name') || '';
+            const coincide = normalizarTexto(nombre).includes(termino);
+            $(this).toggle(coincide);
+            if (coincide) visibles++;
+        });
+        $('#gamesCount').text(
+            termino
+                ? `🎲 ${visibles} juego${visibles === 1 ? '' : 's'} encontrado${visibles === 1 ? '' : 's'}`
+                : `🎲 ${total} juegos registrados`
+        );
+        $('#sinResultados').toggle(total > 0 && visibles === 0);
+    }
+
     function getEventImageUrl(path) {
         if (!path) return '';
         return supabaseClient.storage.from('imagenes-eventos').getPublicUrl(path).data.publicUrl;
@@ -80,29 +117,7 @@ $(document).ready(function () {
     // 2. BÚSQUEDA DE LA LUDOTECA
     // =====================================================
 
-    $('#searchGame').on(
-        'keyup',
-        function () {
-            const value =
-                $(this)
-                    .val()
-                    .toLowerCase();
-
-            $('#ludotecaContainer .game-card')
-                .each(function () {
-                    const completeText =
-                        $(this)
-                            .text()
-                            .toLowerCase();
-
-                    $(this).toggle(
-                        completeText.includes(
-                            value
-                        )
-                    );
-                });
-        }
-    );
+    $('#searchGame').on('input', actualizarBusquedaLudoteca);
 
     // =====================================================
     // 3. PREGUNTAS FRECUENTES
@@ -265,13 +280,13 @@ $(document).ready(function () {
                         './assets/images/no-image.jpg';
 
                     container.append(`
-                        <div class="game-card">
+                        <div class="game-card" data-search-name="${escapeHtml(game.nombre)}">
                             <img
                                 src="${escapeHtml(image)}"
                                 alt="${escapeHtml(
                                     game.nombre
                                 )}"
-                                class="game-image">
+                                class="game-image" loading="lazy" onerror="this.onerror=null;this.style.display='none';">
 
                             <strong>
                                 ${escapeHtml(
@@ -282,14 +297,14 @@ $(document).ready(function () {
                             <div class="game-meta">
                                 👥 Jugadores:
                                 ${escapeHtml(
-                                    game.jugadores
+                                    formatoRango(game.jugadores, 'Jugadores no registrados')
                                 )}
                             </div>
 
                             <div class="game-meta">
                                 ⏱️ Duración:
                                 ${escapeHtml(
-                                    game.duracion
+                                    formatoRango(game.duracion, 'Duración no registrada')
                                 )}
                             </div>
 
@@ -308,6 +323,14 @@ $(document).ready(function () {
                     `);
                 }
             );
+            if (!$('#sinResultados').length) {
+                container.after(
+                    '<div id="sinResultados" class="empty-state" style="display:none;" role="status">' +
+                    'No encontramos juegos con ese nombre. Prueba con otro nombre.' +
+                    '</div>'
+                );
+            }
+            actualizarBusquedaLudoteca();
         })
         .fail(function () {
             console.error(
